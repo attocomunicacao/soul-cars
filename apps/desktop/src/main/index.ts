@@ -26,6 +26,7 @@ import {
   removerConfigIa,
 } from "./core/legacy-ai-cleanup";
 import { fecharEmbutidas } from "./window/embedded-sites";
+import { fecharWhatsapp, retomarWhatsapp } from "./whatsapp/mirror";
 import { mostrarSplash, type Splash } from "./window/splash";
 import { iniciarDiagnostico, registrar } from "./core/diagnostics";
 
@@ -147,6 +148,7 @@ if (!app.requestSingleInstanceLock()) {
       criarJanela(splash);
       iniciarEntrada();
       iniciarPreAtendimento();
+      retomarWhatsapp();
 
       app.on("activate", () => {
         if (!BrowserWindow.getAllWindows().length) criarJanela(null);
@@ -173,4 +175,5 @@ if (!app.requestSingleInstanceLock()) {
   app.on("before-quit", pararPreAtendimento);
   app.on("before-quit", reiniciarMotor);
   app.on("before-quit", fecharEmbutidas);
+  app.on("before-quit", fecharWhatsapp);
 }

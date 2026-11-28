@@ -329,6 +329,10 @@ export function criarEsquemas(ctx: Contexto): Record<string, Esquema> {
     utalk_token_salvar: { args: { token: texto({ max: 4000 }) } },
     utalk_token_remover: vazio,
     // ---- CRM · Leads, Meta Ads e Funil (vindos do Soul APP) ----
+    whatsapp_estado: vazio,
+    whatsapp_conectar: vazio,
+    whatsapp_testar: vazio,
+    whatsapp_ligar: { args: { ligado: booleano } },
     crm_leads_dados: vazio,
     crm_leads_atualizar: vazio,
     crm_leads_config_salvar: {

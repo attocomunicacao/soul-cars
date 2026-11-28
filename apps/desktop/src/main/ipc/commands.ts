@@ -32,6 +32,7 @@ import {
 } from "../window/embedded-sites";
 import * as utalk from "../crm/utalk";
 import * as leadsCrm from "../crm/leads";
+import * as whatsapp from "../whatsapp/mirror";
 import * as soulApp from "../crm/soul-app-import";
 import * as metaAds from "../meta/meta";
 import * as funil from "../funnel/funnel";
@@ -291,6 +292,13 @@ const COMANDOS: Record<string, Comando> = {
   utalk_token_salvar: (a) => utalk.salvarTokenUtalk(String(a.token)),
   utalk_token_remover: () => utalk.removerTokenUtalk(),
   // ---- CRM · Leads, Meta Ads e Funil (vindos do Soul APP) ----
+  whatsapp_estado: () => whatsapp.estadoWhatsapp(),
+  whatsapp_conectar: () => {
+    whatsapp.conectarWhatsapp();
+    return true;
+  },
+  whatsapp_testar: () => whatsapp.testarWhatsapp(),
+  whatsapp_ligar: (a) => whatsapp.ligarWhatsapp(Boolean(a.ligado)),
   crm_leads_dados: () => leadsCrm.dadosLeads(),
   crm_leads_atualizar: () => leadsCrm.atualizarLeads(),
   crm_leads_config_salvar: (a) => leadsCrm.salvarConfigLeads(a.patch),

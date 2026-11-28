@@ -12,6 +12,7 @@ import type {
 } from "../../../../shared/crm-leads";
 import type { ConfigMeta } from "../../../../shared/meta-ads";
 import { invoke } from "../../lib/desktop-bridge";
+import { WhatsappSettings } from "./WhatsappSettings";
 
 type DadosLeads = {
   snapshot: SnapshotCrm | null;
@@ -384,6 +385,7 @@ export function ConnectionsSettings() {
           </div>
         </section>
       )}
+      <WhatsappSettings />
     </>
   );
 }
