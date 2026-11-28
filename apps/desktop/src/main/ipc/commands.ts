@@ -47,12 +47,18 @@ import { ultimasVendas } from "../inventory/sales";
 import * as arquivos from "../studio/files";
 import * as bancoStudio from "../studio/database";
 import * as repo from "../studio/repository";
-import { rebasearBanco } from "../studio/estoque-rebase";
 import { detectarPastaDrive } from "../drive/detect";
+import { migrarVinculoDrive } from "../drive/migrate";
+import { criarSincronizacao, limparBase } from "../drive/sync";
+import { mesmoCaminho } from "../../shared/estoque-rebase";
 import { aplicarSidecar, gravarSidecar } from "../studio/sidecar";
 import * as motor from "../studio/engine-bridge";
 import { criarEsquemas, EXTENSOES_EXECUTAVEIS } from "./schemas";
-import { criarCaminhosEscolhidos, validarChamada } from "./validation";
+import {
+  criarCaminhosEscolhidos,
+  dentroDe,
+  validarChamada,
+} from "./validation";
 import { registrar } from "../core/diagnostics";
 import { criarEntrada } from "../studio/intake";
 
@@ -100,6 +106,43 @@ export const iniciarPreAtendimento = () =>
   preAtendimento.iniciarPreAtendimento(emitir);
 export const pararPreAtendimento = () => preAtendimento.pararLaco();
 export const pararEntrada = () => entrada.parar();
+
+/** Sincronização com o Google Drive: download para o ESTOQUE local e envio do distribuidor. */
+const drive = criarSincronizacao({
+  banco,
+  pastaDrive: caminhos.PASTA_DRIVE,
+  estoqueLocal: caminhos.ESTOQUE,
+  pastaConflitos: caminhos.CONFLITOS_DRIVE,
+  raizAnterior: () => String(caminhos.lerConfig().driveRaizLocal ?? ""),
+  lembrarRaiz: (raiz) => caminhos.gravarConfig({ driveRaizLocal: raiz }),
+  emitir,
+});
+
+/** Converte o vínculo antigo (app direto no Drive) para o modelo de download. */
+export const migrarDrive = () =>
+  migrarVinculoDrive({
+    lerConfig: caminhos.lerConfig,
+    gravarConfig: caminhos.gravarConfig,
+    banco,
+    estoqueLocal: caminhos.ESTOQUE,
+  });
+
+const estadoDrive = () => ({
+  pasta: caminhos.PASTA_DRIVE(),
+  distribuidor: caminhos.lerConfig().driveDistribuidor === true,
+  pastaConflitos: caminhos.CONFLITOS_DRIVE(),
+  estado: drive.estado(),
+});
+
+const semSincronizacao = () => {
+  if (drive.ocupado())
+    throw new Error("Aguarde a sincronização do Drive terminar.");
+};
+
+const exigirDistribuidor = () => {
+  if (caminhos.lerConfig().driveDistribuidor !== true)
+    throw new Error("Este computador não está marcado como distribuidor.");
+};
 
 const naoVazio = (v: unknown, mensagem: string) => {
   if (v === undefined || v === null || v === "") throw new Error(mensagem);
@@ -251,13 +294,6 @@ const COMANDOS: Record<string, Comando> = {
         escolhidosNoDialogo.exigir(patch[campo], campo);
     return caminhos.gravarConfig(patch);
   },
-  // Vincula o ESTOQUE a uma pasta sincronizada (Google Drive para Desktop). Só vale se a pasta
-  // veio do seletor; reaponta os veículos do banco e não move nem apaga nada no disco.
-  estoque_vincular: (a) => {
-    escolhidosNoDialogo.exigir(a.pasta, "estoquePasta");
-    caminhos.gravarConfig({ estoquePasta: a.pasta });
-    return rebasearBanco(banco(), a.pasta);
-  },
   estoque_sidecar_aplicar: (a) => aplicarSidecar(banco(), a.veiculo),
   estoque_drive_detectar: (a) => {
     const r = detectarPastaDrive(a.link);
@@ -266,10 +302,51 @@ const COMANDOS: Record<string, Comando> = {
     if (r.situacao === "encontrada") escolhidosNoDialogo.lembrar(r.caminho);
     return r;
   },
-  // Volta ao ESTOQUE dentro da raiz de dados (as pastas do Drive continuam onde estão).
-  estoque_desvincular: () => {
-    caminhos.gravarConfig({ estoquePasta: "" });
-    return rebasearBanco(banco(), caminhos.ESTOQUE());
+
+  // ---- Google Drive (canal de download e envio) ----
+  drive_estado: () => estadoDrive(),
+  drive_vincular: (a) => {
+    escolhidosNoDialogo.exigir(a.pasta, "drivePasta");
+    semSincronizacao();
+    const local = caminhos.ESTOQUE();
+    if (dentroDe(local, a.pasta) || dentroDe(a.pasta, local))
+      throw new Error(
+        "Escolha a pasta do Drive, não o ESTOQUE deste computador.",
+      );
+    if (!mesmoCaminho(a.pasta, caminhos.PASTA_DRIVE() || "."))
+      limparBase(banco());
+    caminhos.gravarConfig({ drivePasta: a.pasta });
+    return estadoDrive();
+  },
+  // Só desfaz o vínculo: o que já foi baixado continua no computador.
+  drive_desvincular: () => {
+    semSincronizacao();
+    caminhos.gravarConfig({ drivePasta: "", driveDistribuidor: false });
+    return estadoDrive();
+  },
+  drive_distribuidor_definir: (a) => {
+    caminhos.gravarConfig({ driveDistribuidor: a.ativo });
+    return estadoDrive();
+  },
+  // Download e envio rodam em segundo plano; o andamento chega pelo evento `drive:progresso`.
+  drive_baixar: (a) => {
+    if (caminhos.PASTA_DRIVE()) void drive.baixar({ restaurar: !!a.restaurar });
+    return estadoDrive();
+  },
+  drive_cancelar: () => drive.cancelar(),
+  drive_envio_planejar: () => {
+    exigirDistribuidor();
+    return drive.planejarEnvio();
+  },
+  drive_envio_executar: (a) => {
+    exigirDistribuidor();
+    semSincronizacao();
+    void drive.enviar({
+      pastas: a.pastas,
+      removidos: a.removidos,
+      conflitos: a.conflitos,
+    });
+    return estadoDrive();
   },
   caminhos_app: () => ({
     raizDados: caminhos.raizDados(),

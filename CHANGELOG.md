@@ -2,6 +2,15 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · versões em [SemVer](https://semver.org/lang/pt-BR/). Cada seção `## [x.y.z]` vira as notas da versão exibidas no Soul Cars Launcher.
 
+## [1.6.0]
+
+Google Drive como canal de download: o app volta a trabalhar no computador.
+
+- **Estoque sempre local**: o app não lê nem grava mais direto no Drive. Quem já tinha a pasta vinculada é migrado ao abrir, e os arquivos são copiados para o computador na primeira sincronização.
+- **Pop-up de sincronização**: ao abrir, o app verifica o Drive e baixa sozinho o que é novo ou mudou, com barra de progresso, segundo plano e cancelamento. Nada é apagado: versões antigas e removidas ficam em `.sync-conflitos`.
+- **Distribuição pelo Drive**: no computador marcado como distribuidor, Configurações › Google Drive mostra a prévia e envia as alterações depois da confirmação.
+- **Mais leve**: as pastas são relidas só na página Estoque e os selos de produção a cada 60 segundos.
+
 ## [1.5.0]
 
 Espelho de etiquetas no WhatsApp Business e novo endereço do projeto.

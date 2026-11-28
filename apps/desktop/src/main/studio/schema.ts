@@ -147,4 +147,20 @@ export const MIGRACOES: { versao: number; nome: string; sql: string }[] = [
       CREATE INDEX IF NOT EXISTS idx_anuncios_veiculo ON anuncios (veiculo_id);
     `,
   },
+  {
+    versao: 8,
+    nome: "drive",
+    // Base da sincronização com o Drive: a última versão em comum de cada arquivo
+    // (chave = caminho relativo ao ESTOQUE em minúsculas).
+    sql: `
+      CREATE TABLE IF NOT EXISTS drive_arquivos (
+        chave          TEXT PRIMARY KEY,
+        remoto_tamanho INTEGER NOT NULL,
+        remoto_mtime   INTEGER NOT NULL,
+        local_tamanho  INTEGER NOT NULL,
+        local_mtime    INTEGER NOT NULL,
+        conflito       INTEGER NOT NULL DEFAULT 0
+      )
+    `,
+  },
 ];

@@ -162,7 +162,7 @@ describe("núcleo migrado", () => {
       ),
     ).toEqual([{ modelo: "Jeep", pausado_dia: null }]);
   });
-  it("cria as sete migrações e aceita placeholders repetidos", () => {
+  it("cria as oito migrações e aceita placeholders repetidos", () => {
     const r = executar("INSERT INTO veiculos(nome,placa) VALUES($1,$2)", [
       "FIESTA",
       "ABC1D23",
@@ -173,7 +173,7 @@ describe("núcleo migrado", () => {
       ]),
     ).toEqual([{ nome: "FIESTA" }]);
     expect(consultar("SELECT count(*) AS n FROM studio_migracoes")[0].n).toBe(
-      7,
+      8,
     );
     expect(r.lastInsertId).toBeGreaterThan(0);
   });

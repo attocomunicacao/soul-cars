@@ -308,10 +308,23 @@ export function criarEsquemas(ctx: Contexto): Record<string, Esquema> {
         }),
       },
     },
-    estoque_vincular: { args: { pasta: caminhoQualquer } },
-    estoque_desvincular: vazio,
     estoque_sidecar_aplicar: { args: { veiculo } },
     estoque_drive_detectar: { args: { link: texto({ max: 500 }) } },
+    drive_estado: vazio,
+    drive_vincular: { args: { pasta: caminhoQualquer } },
+    drive_desvincular: vazio,
+    drive_distribuidor_definir: { args: { ativo: booleano } },
+    drive_baixar: { args: { restaurar: opcional(booleano) } },
+    drive_cancelar: vazio,
+    drive_envio_planejar: vazio,
+    drive_envio_executar: {
+      args: {
+        // "" representa os arquivos soltos na raiz do ESTOQUE.
+        pastas: lista(texto({ max: 255, vazio: true }), 5000),
+        removidos: booleano,
+        conflitos: booleano,
+      },
+    },
     caminhos_app: vazio,
 
     // ---- Estoque ----
