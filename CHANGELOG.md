@@ -2,6 +2,19 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · versões em [SemVer](https://semver.org/lang/pt-BR/). Cada seção `## [x.y.z]` vira as notas da versão exibidas no Soul Cars Launcher.
 
+## [1.5.0]
+
+Espelho de etiquetas no WhatsApp Business e novo endereço do projeto.
+
+- **Espelho de etiquetas no WhatsApp Business** (Configurações › Conexões): copia as etiquetas QUENTE e FRIO do CRM para o WhatsApp Business, um lead a cada 5 minutos, pelo WhatsApp Web (login por QR), com botão "Testar agora". Desligado por padrão; recurso não oficial.
+- **Novo endereço do projeto**: as atualizações passam a vir de `github.com/attocomunicacao/soul-cars`. Quem usa um Launcher anterior precisa instalar o Launcher 1.0.10 uma vez.
+
+## [1.4.0]
+
+Estoque compartilhado entre computadores pelo Google Drive.
+
+- **Estoque no Google Drive**: em Configurações › Estoque no Google Drive, cole o link da pasta ESTOQUE e o app a vincula (precisa do Google Drive para Desktop). Fotos e documentos inseridos em um computador aparecem no outro. Nada é movido nem apagado ao vincular. As informações editadas de cada veículo também seguem pelo Drive (arquivo `.soul-veiculo.json` na pasta do veículo), arquivos temporários do Drive são ignorados e cópias de conflito geram aviso em Produção.
+
 ## [1.3.0]
 
 Acabamento e manutenção.

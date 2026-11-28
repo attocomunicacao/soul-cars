@@ -97,6 +97,7 @@ Regras puras (sem Electron, testáveis) ficam em `src/shared/` ou em arquivos do
 - O app não usa nenhum serviço pago nem exige chave de API. Textos de IA saem pelo prompt pronto, no chat do usuário. Não adicione dependências que cobrem por uso ou peçam chave. Exceções, todas opcionais e gratuitas, guardadas cifradas (`safeStorage`) no `config.json` e nunca devolvidas à interface:
   - token pessoal da API do uTalk (CRM) — só leitura;
   - token do Meta Ads (Graph API, permissão `ads_read`) — só leitura; painéis Leads, Campanhas e Funil;
+  - Espelho de etiquetas QUENTE/FRIO para o WhatsApp Business (desligado por padrão, `main/whatsapp/*`): usa o WhatsApp Web numa janela própria (`persist:whatsapp`, login por QR, sem chave nem custo), 1 lead a cada 5 minutos, só uTalk → WhatsApp. Recurso não oficial (a API do uTalk não expõe etiquetas do WhatsApp); o roteiro da página fica isolado em `main/whatsapp/dom-script.ts`.
   - Pré-atendimento IA (desligado por padrão): plano grátis do Groq (`groqChaveCifrada`) ou Ollama local. `main/pre-service/utalk-writer.ts` é o **único** ponto que escreve no uTalk (mensagens, fotos e etiquetas do contato).
 - Meta Ads e o registro de anúncios são locais: nada ativa ou pausa campanha remotamente.
 - O nome do pacote `apps/desktop` (`soul-cars-app`) define a pasta de dados `%APPDATA%\soul-cars-app`: não renomeie.
