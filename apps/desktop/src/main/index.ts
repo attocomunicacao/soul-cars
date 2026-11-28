@@ -15,6 +15,7 @@ import {
   definirJanela,
   iniciarEntrada,
   iniciarPreAtendimento,
+  migrarDrive,
   pararEntrada,
   pararPreAtendimento,
   registrarIpc,
@@ -144,6 +145,12 @@ if (!app.requestSingleInstanceLock()) {
       splash = mostrarSplash();
       await importarLegado();
       limparRestosDoModoApi();
+      try {
+        migrarDrive();
+      } catch (erro) {
+        // O app abre mesmo assim; a migração é tentada de novo na próxima vez.
+        registrar(`Falha ao migrar o vínculo do Drive: ${String(erro)}`);
+      }
       registrarIpc();
       criarJanela(splash);
       iniciarEntrada();

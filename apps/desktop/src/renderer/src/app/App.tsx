@@ -2,13 +2,14 @@
  * Shell do app: menu lateral, roteamento entre páginas e estado do estoque.
  *
  * Cada página mora em `pages/<área>/`. Aqui fica só o que é comum a várias delas:
- *  - a lista de veículos lida das pastas e o balanço (recarregados a cada 60 s),
+ *  - a lista de veículos lida das pastas e o balanço (relidos a cada 60 s na página Estoque),
  *  - o veículo aberto na ficha (Studio),
  *  - o aviso de erro e a caixa de atividade do processo principal (`estoque:log`).
  *
  * Fluxo: Estoque (lista/vitrine/relatório) → "Abrir ficha →" → Studio (VehiclePage).
  */
 import { textoDoErro } from "./components";
+import { DriveSyncDialog } from "./DriveSyncDialog";
 import { useCallback, useEffect, useState } from "react";
 import { type Veiculo, manutencaoBanco } from "../lib/database";
 import { invoke } from "../lib/desktop-bridge";
@@ -89,7 +90,7 @@ export function App() {
 
   // Relê as pastas a cada 60 s enquanto ninguém está numa ficha ou numa tarefa.
   useEffect(() => {
-    if (selecionado || ocupado) return;
+    if (pagina !== "estoque" || selecionado || ocupado) return;
     let ativo = true;
     const timer = setInterval(() => {
       void importarEstoque()
@@ -100,7 +101,7 @@ export function App() {
       ativo = false;
       clearInterval(timer);
     };
-  }, [selecionado, ocupado]);
+  }, [pagina, selecionado, ocupado]);
 
   /** Troca de página pelo menu: fecha a ficha e volta para a lista. */
   function navegar(destino: Pagina) {
@@ -116,6 +117,12 @@ export function App() {
     setAba("veiculos");
     setSelecionado(veiculo);
   }
+
+  /** O download do Drive trouxe novidades: relê as pastas sem travar a tela. */
+  const aoSincronizarDrive = useCallback(
+    () => void carregar().catch((e) => setErro(textoDoErro(e))),
+    [carregar],
+  );
 
   const noEstoque = pagina === "estoque" || pagina === "studio";
 
@@ -165,6 +172,7 @@ export function App() {
           </div>
         )}
         <AdPauseAlerts veiculos={lista} abrir={abrirFicha} />
+        <DriveSyncDialog aoMudar={aoSincronizarDrive} />
         {config && (
           <SettingsPanel
             raiz={raiz}

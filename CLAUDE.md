@@ -56,6 +56,7 @@ Caminhos relativos a `apps/desktop/src/`.
 | Editor de criativos | `pages/vehicle/creatives/Creatives.tsx`; `renderer/public/creative-editor/` (`layout4.*`, `layout6.*`, `shadow.js`, `original-floor.js`, `workbench.*`, `app-bridge.js`, `flow-bridge.js`) |
 | Pronto para anunciar / pausa | `shared/ad-readiness.ts`, `pages/vehicle/ready-to-advertise/*`, `pages/inventory/AdPauseAlerts.tsx`, `shared/ad-ai-prompt.ts` |
 | Relatórios Meta Ads (XLSX) | `pages/vehicle/publication/AdsReports.tsx`, `lib/ads-reports.ts`, `lib/xlsx.ts` |
+| Google Drive (download ao abrir e envio) | `main/drive/{sync,scan,copy,migrate}.ts`, `shared/drive-sync-plan.ts`, `shared/drive-state.ts`, `renderer/src/app/DriveSyncDialog.tsx`, `pages/settings/DriveSettings.tsx` |
 | Entrada por pasta sincronizada | `main/studio/intake.ts`, `shared/intake-rules.ts`, `pages/inventory/FileIntake.tsx` |
 | Banco do Studio | `main/studio/database.ts`, `schema.ts` (migrações), `repository.ts` (consultas), `legacy-import.ts`; `renderer/src/lib/database.ts`; `shared/vehicle.ts` (`EDITAVEIS`) |
 | IPC | `main/ipc/commands.ts`, `schemas.ts`, `validation.ts`; `preload/index.ts`; `renderer/src/lib/desktop-bridge.ts`, `types.ts` |

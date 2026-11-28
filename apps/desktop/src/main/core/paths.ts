@@ -89,14 +89,16 @@ export function raizDados(): string {
 }
 
 /**
- * Pasta ESTOQUE. Se o usuário vinculou uma pasta sincronizada (Google Drive para Desktop),
- * ela vale no lugar de `<raizDados>/ESTOQUE`. Não há retorno silencioso ao disco local quando
- * a pasta vinculada some (Drive desconectado): isso criaria um estoque paralelo e divergente.
+ * Pasta ESTOQUE, sempre no disco local. O Google Drive é só canal de download e envio
+ * (`drive/sync.ts`): o app nunca trabalha direto nele.
  */
-export const ESTOQUE = () => {
-  const vinculada = lerConfig().estoquePasta;
-  if (typeof vinculada === "string" && vinculada.trim()) return vinculada;
-  return path.join(raizDados(), "ESTOQUE");
+export const ESTOQUE = () => path.join(raizDados(), "ESTOQUE");
+/** Versões antigas e removidas guardadas pela sincronização. */
+export const CONFLITOS_DRIVE = () => path.join(raizDados(), ".sync-conflitos");
+/** Pasta do Drive vinculada ("" = nenhuma). */
+export const PASTA_DRIVE = () => {
+  const vinculada = lerConfig().drivePasta;
+  return typeof vinculada === "string" ? vinculada.trim() : "";
 };
 export const DADOS = () => path.join(raizDados(), "dados");
 export const PERFIL_BNDV = () => path.join(raizDados(), ".perfil-bndv");
