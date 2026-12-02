@@ -1,5 +1,8 @@
 """Monta o vídeo Soul Cars sem Premiere: tarjas + legendas animadas pelo contexto da fala + trilha + cartão final.
 
+Ao terminar, gera também a versão para anúncio (light_export.py: ANUNCIO/ANUNCIO_*.mp4, H.264 10 Mbps,
+dentro do limite de 280 MB do Mercado Livre). Se ela falhar, o vídeo principal continua valendo.
+
 Uso: python render.py <pasta_do_veiculo> "<veículo>" "<motor/câmbio>" "<preço>"
 """
 import atexit
@@ -383,7 +386,7 @@ def main(folder: str, veiculo: str, motor: str, preco: str) -> None:
         tarjas[i] = (png, w + 2 * BORDA_GLOW, y - BORDA_GLOW, spec)
 
     # 3) ffmpeg: vídeo + tarjas + legendas + cartão final + áudio
-    log("3/3 Renderizando (HEVC 1080x1920 59,94 fps 50 Mbps)...")
+    log("3/3 Renderizando (HEVC 1080x1920 59,94 fps 50 Mbps; depois a versão para anúncio em H.264 10 Mbps)...")
     progresso(40, "Renderizando o vídeo")
     inputs = ["-i", str(video)]
     for png, *_ in tarjas:
@@ -488,7 +491,18 @@ def main(folder: str, veiculo: str, motor: str, preco: str) -> None:
     if work.exists():
         log(f"  (não foi possível apagar {work.name}; pode remover à mão)")
     progresso(100, "Vídeo pronto")
+    gerar_anuncio(root, out)
+    # Esta linha precisa ser a última: o app tira dela o caminho do vídeo pronto.
     log(f"PRONTO em {time.time() - t0:.0f}s: {out}")
+
+
+def gerar_anuncio(root: Path, out: Path) -> None:
+    """Gera a versão para anúncio do vídeo pronto; uma falha aqui só vira aviso no log."""
+    try:
+        import light_export  # aqui dentro: light_export importa funções deste módulo
+        light_export.gerar(str(root), final=out)
+    except Exception as e:  # o vídeo principal já está pronto e conferido
+        log(f"  (versão para anúncio não gerada: {e}; o vídeo principal está pronto)")
 
 
 if __name__ == "__main__":

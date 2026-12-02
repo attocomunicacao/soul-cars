@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · versões em [SemVer](https://semver.org/lang/pt-BR/). Cada seção `## [x.y.z]` vira as notas da versão exibidas no Soul Cars Launcher.
 
+## [1.7.0]
+
+Vídeo pronto para o Mercado Livre.
+
+- **Versão para anúncio automática**: o Editor Mágico, além do vídeo principal em alta qualidade (~500 MB), gera sozinho `ANUNCIO/ANUNCIO_*.mp4` em H.264 a 10 Mbps (cerca de 100 MB), dentro do limite de 280 MB do Mercado Livre e aceito também no Meta Ads. A aba Produção mostra o tamanho das duas versões.
+
 ## [1.6.2]
 
 Nova trilha sonora dos vídeos.

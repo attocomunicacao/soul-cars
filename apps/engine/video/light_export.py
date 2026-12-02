@@ -1,8 +1,9 @@
-"""Versão leve do vídeo, só para anúncio (Meta Ads).
+"""Versão leve do vídeo, para anúncio (Meta Ads e Mercado Livre, que aceita no máximo 280 MB).
 
 Recodifica o VIDEO_*.mp4 que o Editor Mágico já gerou (render.py): a composição, as tarjas, as
-legendas e a trilha continuam idênticas, muda só a codificação (H.264 a ~10 Mbps, áudio AAC 160 kbps).
-O render e o VIDEO_*.mp4 não são tocados.
+legendas e a trilha continuam idênticas, muda só a codificação (H.264 a ~10 Mbps, áudio AAC 160 kbps,
+cerca de 100 MB em 80 s). O VIDEO_*.mp4 não é tocado. O render chama este módulo sozinho ao terminar;
+rodar o script à mão regera só a versão leve.
 
 O arquivo vai para <pasta do veículo>/ANUNCIO/ANUNCIO_<mesmo sufixo>.mp4. Essa subpasta é de propósito:
 na raiz, em VIDEO e em PROJETO, qualquer outro .mp4 seria confundido com o vídeo bruto (render.py) ou
@@ -57,7 +58,8 @@ def montar_comando(entrada: Path, saida: Path, args_video: list) -> list:
             "-movflags", "+faststart", str(saida)]
 
 
-def gerar(folder: str, codificadores: list = None) -> Path:
+def gerar(folder: str, codificadores: list = None, final: Path = None) -> Path:
+    """Gera ANUNCIO/ANUNCIO_*.mp4 a partir do vídeo final (o informado ou o único VIDEO_*.mp4 da pasta)."""
     t0 = time.time()
     root = Path(folder)
     if not root.is_dir():
@@ -65,7 +67,7 @@ def gerar(folder: str, codificadores: list = None) -> Path:
     for ferramenta in ("ffmpeg", "ffprobe"):
         if not shutil.which(ferramenta):
             raise RuntimeError(f"{ferramenta} não foi encontrado. Instale o ffmpeg e deixe-o no PATH do Windows.")
-    final = localizar_final(root)
+    final = Path(final) if final else localizar_final(root)
     destino = root / PASTA_SAIDA
     destino.mkdir(exist_ok=True)
     saida = destino / nome_saida(final)
