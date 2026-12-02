@@ -24,6 +24,13 @@ class TestFundo(unittest.TestCase):
         self.assertEqual(self.fundo.MODELO_RAPIDO, "isnet-general-use")
         self.assertEqual(self.fundo.MODELO_QUALIDADE, "birefnet-general")
 
+    def test_numba_sem_jit_para_o_smart_app_control(self):
+        # Com JIT, o pymatting (importado pelo rembg) carrega numba/np/ufunc/workqueue.pyd, que o
+        # Smart App Control bloqueia: "DLL load failed while importing workqueue".
+        import os
+
+        self.assertEqual(os.environ.get("NUMBA_DISABLE_JIT"), "1")
+
     def test_limpar_mascara_mantem_o_maior_objeto_e_fecha_buracos(self):
         import numpy as np
 

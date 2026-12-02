@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · versões em [SemVer](https://semver.org/lang/pt-BR/). Cada seção `## [x.y.z]` vira as notas da versão exibidas no Soul Cars Launcher.
 
+## [1.6.1]
+
+Correção do recorte de fundo.
+
+- **Recorte volta a funcionar no Windows com Smart App Control**: o recorte das fotos parava com "DLL load failed while importing workqueue". O motor deixa de carregar o arquivo bloqueado pelo Windows; o resultado do recorte não muda.
+
 ## [1.6.0]
 
 Google Drive como canal de download: o app volta a trabalhar no computador.
