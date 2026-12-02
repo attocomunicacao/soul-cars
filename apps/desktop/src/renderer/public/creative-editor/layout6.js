@@ -1,13 +1,14 @@
 'use strict';
-/* Layout 06 · Carrossel — 1080 × 1350.
-   Reprodução da peça de referência da Soul Cars: friso preto com quatro filetes
-   dourados, modelo em cobre metálico com o ano em preto ao lado, três trapézios
-   técnicos (preço · combustível · câmbio), foto frontal em estúdio e rodapé
-   geométrico com contatos e logotipo. */
+/* Layout 06 · Carrossel — 1080 × 1440 (3:4), três peças (fotos 1, 2 e 4).
+   Segue a peça de referência da Soul Cars (Cronos 2024): friso preto com quatro filetes
+   cobre, modelo em cobre metálico e ano em preto na mesma linha, versão com o
+   diferencial à direita, três trapézios técnicos (preço · combustível · câmbio), carro
+   em estúdio com palco e sombra e rodapé geométrico com contatos e logotipo.
+   Especificação e ciclo de ajuste: skill /carrossel (.claude/skills/carrossel). */
 window.Layout6 = (() => {
   const LARGURA = 1080;
-  const ALTURA = 1350;
-  const ALTURA_FOTO = 619;
+  const ALTURA = 1440;
+  const ALTURA_FOTO = 598;
 
   const icone = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const WHATSAPP = icone(
@@ -30,27 +31,30 @@ window.Layout6 = (() => {
   root.setAttribute('aria-labelledby', 'tab-layout6');
   root.innerHTML = `
     <div class="v-head">
-      <h2 class="v-model v-fit" data-max="215" data-min="88"><span class="v-it"></span></h2>
-      <p class="v-year v-fit" data-max="215" data-min="88"><span class="v-it"></span></p>
-      <p class="v-version v-fit" data-max="62" data-min="26"><span class="v-it"></span></p>
+      <div class="v-title" data-max="230" data-min="90" data-limite="960">
+        <h2 class="v-model"><span class="v-it"></span></h2>
+        <p class="v-year"><span class="v-it"></span></p>
+      </div>
+      <p class="v-version v-fit" data-max="58" data-min="26"><span class="v-it"></span></p>
       <div class="v-extra"><i class="v-dot"></i><b><span class="v-it"></span></b></div>
     </div>
     <div class="v-top">
-      <i class="v-stripe" style="left:600px"></i><i class="v-stripe" style="left:624px"></i>
-      <i class="v-stripe" style="left:648px"></i><i class="v-stripe" style="left:672px"></i>
+      <i class="v-stripe" style="left:650px"></i><i class="v-stripe" style="left:676px"></i>
+      <i class="v-stripe" style="left:702px"></i><i class="v-stripe" style="left:728px"></i>
     </div>
     <div class="v-cards">
       <div class="v-card v-card-price"></div>
       <div class="v-card v-card-fuel"></div>
       <div class="v-card v-card-gear"></div>
       <p class="v-label v-price-label">VALOR À VISTA</p>
-      <i class="v-price-rule"></i>
-      <p class="v-value v-price v-fit" data-max="76" data-min="36"><span class="v-it"></span></p>
+      <i class="v-rule v-price-rule"></i>
+      <p class="v-value v-price v-fit" data-max="80" data-min="36"><span class="v-it"></span></p>
       <p class="v-label v-fuel-label">COMBUSTÍVEL</p>
-      <p class="v-value v-fuel v-fit" data-max="98" data-min="34"><span class="v-it"></span></p>
+      <i class="v-rule v-fuel-rule"></i>
+      <p class="v-value v-fuel v-fit" data-max="92" data-min="34"><span class="v-it"></span></p>
       <p class="v-label v-gear-label">CÂMBIO</p>
-      <i class="v-gear-rule"></i>
-      <p class="v-value v-gear v-fit" data-max="76" data-min="28"><span class="v-it"></span></p>
+      <i class="v-rule v-gear-rule"></i>
+      <p class="v-value v-gear v-fit" data-max="82" data-min="28"><span class="v-it"></span></p>
     </div>
     <div class="v-photo">
       <img class="v-original-floor v-layer" alt="" hidden><img class="v-shadow v-layer" alt="" hidden>
@@ -74,7 +78,7 @@ window.Layout6 = (() => {
   extras.className = 'v-inputs';
   extras.innerHTML =
     '<legend><span>02</span> Carrossel</legend>' +
-    '<p class="field-hint">Três peças em 1080 × 1350, com as fotos 1, 2 e 4 em PNG sem fundo. A sombra e o piso acompanham cada carro.</p>' +
+    '<p class="field-hint">Três peças em 1080 × 1440, com as fotos 1, 2 e 4 em PNG sem fundo. A sombra e o piso acompanham cada carro.</p>' +
     '<label>Diferencial <span class="muted">(opcional, só o que for verdadeiro)</span>' +
     '<input name="v-diferencial" data-ajuste placeholder="COM TETO SOLAR" autocomplete="off"></label>' +
     '<label>WhatsApp<input name="v-telefone" data-ajuste value="11 96595-2083" autocomplete="off"></label>' +
@@ -91,7 +95,7 @@ window.Layout6 = (() => {
   extras.addEventListener('input', sync);
   extras.addEventListener('change', sync);
 
-  const slides = [1, 2, 4].map((numero) => ({ numero, image: null, version: 0 }));
+  const slides = [1, 2, 4].map((numero) => ({ numero, image: null, angulo: 0, version: 0 }));
   const slideJobs = new Map();
   let slideIndex = 0;
   const carousel = document.createElement('div');
@@ -145,8 +149,12 @@ window.Layout6 = (() => {
       await image.decode();
       if (image.naturalWidth * image.naturalHeight > 50000000) throw Error('A foto excede 50 megapixels.');
       if (!hasTransparency(image) || !caixaOpaca(image)) throw Error('A foto do carrossel precisa ter o carro recortado e fundo transparente.');
+      // Frente/traseira tirada com a câmera inclinada: nivela o recorte e acha o eixo
+      // de simetria (grade, logotipo, placa) antes do enquadramento.
+      const { imagem: nivelada, angulo } = await nivelar(image);
       if (version !== slide.version) return;
-      slide.image = image;
+      slide.image = nivelada;
+      slide.angulo = angulo;
       if (!restoring) {
         slide.original = null;
         extras.querySelector(`[name="v-apoios-${index}"]`).value = '';
@@ -182,7 +190,9 @@ window.Layout6 = (() => {
     image.src = await readFile(file);
     await image.decode();
     if (image.naturalWidth * image.naturalHeight > 50000000) throw Error('A foto excede 50 megapixels.');
-    slides[index].original = image;
+    // O piso real gira junto com o recorte da mesma numeração: os pneus continuam
+    // sobre o mesmo ponto do chão.
+    slides[index].original = slides[index].angulo ? await girar(image, slides[index].angulo) : image;
     studioKey = '';
     sync();
   }
@@ -309,7 +319,117 @@ window.Layout6 = (() => {
     return caixa;
   }
 
-  /** Encaixa o recorte na faixa: largura de ~65%, apoiado no piso, com a sombra
+  /** Gira a imagem em torno do centro (graus, positivo = anti-horário), mantendo o
+   *  tamanho: recorte e foto original continuam com as mesmas coordenadas. */
+  async function girar(img, graus) {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    const ctx = c.getContext('2d');
+    ctx.translate(c.width / 2, c.height / 2);
+    ctx.rotate((-graus * Math.PI) / 180);
+    ctx.drawImage(img, -c.width / 2, -c.height / 2);
+    const nova = new Image();
+    nova.src = c.toDataURL('image/png');
+    await nova.decode();
+    return nova;
+  }
+
+  /** Eixo de simetria (x em pixels da foto) das vistas de frente e traseira. */
+  const eixos = new Map();
+
+  /** Mede, numa cópia de 320 px, o giro (−4° a 4°) e o eixo vertical que deixam a
+   *  frente do carro mais simétrica: compara o brilho de cada lado do eixo (grade,
+   *  faróis, placa) e penaliza a silhueta desigual. Só vale para frente/traseira; nas
+   *  vistas 3/4 e lateral a inclinação aparente é perspectiva e fica como está. */
+  function medirSimetria(img) {
+    const caixa = caixaOpaca(img);
+    if (!caixa || caixa.largura / caixa.altura >= 1.3) return null;
+    const L = 320;
+    const esc = L / img.naturalWidth;
+    const A = Math.max(1, Math.round(img.naturalHeight * esc));
+    const tela = document.createElement('canvas');
+    tela.width = L;
+    tela.height = A;
+    const ctx = tela.getContext('2d', { willReadFrequently: true });
+    const avaliar = (graus) => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, L, A);
+      ctx.translate(L / 2, A / 2);
+      ctx.rotate((-graus * Math.PI) / 180);
+      ctx.drawImage(img, -L / 2, -A / 2, L, A);
+      const px = ctx.getImageData(0, 0, L, A).data;
+      const alfa = new Uint8Array(L * A);
+      const luz = new Float32Array(L * A);
+      let x0 = L, x1 = -1, y0 = A, y1 = -1;
+      for (let i = 0; i < L * A; i++) {
+        if (px[i * 4 + 3] <= 160) continue;
+        alfa[i] = 1;
+        luz[i] = px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11;
+        const x = i % L, y = (i - x) / L;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+      if (x1 <= x0) return null;
+      const w = x1 - x0, h = y1 - y0;
+      const ya = Math.round(y0 + h * 0.35), yb = Math.round(y0 + h * 0.92);
+      let melhor = null;
+      for (let c2 = Math.round(2 * (x0 + w * 0.42)); c2 <= 2 * (x0 + w * 0.58); c2++) {
+        const c = c2 / 2;
+        let soma = 0, n = 0;
+        for (let d = 1; d < w * 0.42; d++) {
+          const a = Math.round(c - d), b = Math.round(c + d);
+          if (a < 0 || b >= L) break;
+          for (let y = ya; y < yb; y++) {
+            const ia = y * L + a, ib = y * L + b;
+            if (alfa[ia] && alfa[ib]) { soma += Math.abs(luz[ia] - luz[ib]); n++; }
+            else if (alfa[ia] !== alfa[ib]) soma += 76;
+          }
+        }
+        const nota = soma / Math.max(n, 1);
+        if (!melhor || nota < melhor.nota) melhor = { nota, eixo: c };
+      }
+      return melhor && { ...melhor, graus };
+    };
+    let melhor = null;
+    for (let g = -4; g <= 4; g += 0.5) {
+      const r = avaliar(g);
+      if (r && (!melhor || r.nota < melhor.nota)) melhor = r;
+    }
+    if (!melhor) return null;
+    for (const g of [melhor.graus - 0.25, melhor.graus + 0.25]) {
+      const r = avaliar(g);
+      if (r && r.nota < melhor.nota) melhor = r;
+    }
+    return { angulo: melhor.graus, eixo: melhor.eixo / esc };
+  }
+
+  /** Recorte nivelado para o carrossel. Giros abaixo de 0,4° não compensam a
+   *  reamostragem. Guarda o eixo de simetria para centralizar a frente pela grade. */
+  async function nivelar(img) {
+    const medida = medirSimetria(img);
+    if (!medida) return { imagem: img, angulo: 0 };
+    let imagem = img;
+    let angulo = 0;
+    if (Math.abs(medida.angulo) >= 0.4) {
+      imagem = await girar(img, medida.angulo);
+      angulo = medida.angulo;
+    }
+    // O eixo foi medido na imagem já girada, então vale para a versão final.
+    eixos.set(imagem.src, medida.eixo);
+    return { imagem, angulo };
+  }
+
+  /** Enquadramento por pose. Frente e traseira (caixa quase quadrada) ficam com no
+   *  máximo 62% da largura da arte, como na referência; 3/4 e lateral, até 87%. A
+   *  altura máxima é a mesma nas três peças, e o pé do carro fica na mesma linha de
+   *  piso, então o veículo mantém o tamanho ao passar de uma peça para outra. */
+  const ALTURA_CARRO = 510;
+  const larguraPorPose = (caixa) => (caixa.largura / caixa.altura < 1.3 ? 670 : 940);
+
+  /** Encaixa o recorte na faixa pela pose, apoiado na linha de piso, com a sombra
    *  de contato exatamente sob os pneus. */
   function enquadrar(hero) {
     const alvo = hero.parentElement; // .v-car
@@ -318,14 +438,18 @@ window.Layout6 = (() => {
       hero.style.cssText = '';
       return null;
     }
-    const LARGURA_ALVO = 860;
-    const ALTURA_ALVO = 579;
-    const k = Math.min(LARGURA_ALVO / caixa.largura, ALTURA_ALVO / caixa.altura);
+    const k = Math.min(larguraPorPose(caixa) / caixa.largura, Math.min(ALTURA_CARRO, alvo.offsetHeight) / caixa.altura);
+    // Frente/traseira: o eixo de simetria (grade, placa) vai ao centro da arte. Sem ele,
+    // centraliza pela caixa opaca.
+    const eixo = eixos.get(hero.src);
+    const esquerda = eixo !== undefined
+      ? alvo.offsetWidth / 2 - eixo * k
+      : (alvo.offsetWidth - caixa.largura * k) / 2 - caixa.x * k;
     Object.assign(hero.style, {
       width: `${hero.naturalWidth * k}px`,
       height: `${hero.naturalHeight * k}px`,
       objectFit: 'fill',
-      left: `${(alvo.offsetWidth - caixa.largura * k) / 2 - caixa.x * k}px`,
+      left: `${esquerda}px`,
       top: `${alvo.offsetHeight - (caixa.y + caixa.altura) * k}px`
     });
     return {
@@ -446,6 +570,17 @@ window.Layout6 = (() => {
     studioFrame = requestAnimationFrame(sync);
   });
 
+  /** Versão + câmbio sem repetir o câmbio: tira as siglas (AT, MT, AUT) quando o câmbio
+   *  vai por extenso e não repete a palavra se a versão já a traz. */
+  function versaoSemRepetir(versao, cambio) {
+    const v = versao.toUpperCase().trim();
+    const c = cambio.toUpperCase().trim();
+    if (!c) return v;
+    const normal = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const limpa = v.split(/\s+/).filter((t) => t && !/^(AT|MT|AUT\.?)$/.test(t)).join(' ');
+    return normal(limpa).includes(normal(c)) ? limpa : `${limpa} ${c}`.trim();
+  }
+
   const texto = (seletor, valor) => {
     const el = root.querySelector(seletor);
     (el.querySelector('.v-it') ?? el).textContent = valor;
@@ -491,7 +626,7 @@ window.Layout6 = (() => {
     const ano = value('ano').replace(/^ANO\s*/i, '');
     texto('.v-model', window.Layouts?.model?.() || titulo);
     texto('.v-year', ano);
-    texto('.v-version', `${value('subtitulo')} ${value('terceiro-titulo')}`.trim().toUpperCase());
+    texto('.v-version', versaoSemRepetir(value('subtitulo'), value('terceiro-titulo')));
 
     const diferencial = value('v-diferencial').toUpperCase();
     const extra = root.querySelector('.v-extra');
@@ -507,41 +642,30 @@ window.Layout6 = (() => {
 
     // Rodapé. O painel claro termina no chevron, que avança sobre as linhas do meio:
     // cada linha tem o seu limite e o texto encolhe até caber.
-    const LIMITES = [278, 241, 246];
+    const LIMITES = [280, 245, 265];
     ['.v-c1', '.v-c2', '.v-c3'].forEach((seletor, i) => {
       const linha = root.querySelector(seletor);
       const alvo = linha.querySelector('span');
       alvo.textContent = value(['v-telefone', 'v-instagram', 'v-site'][i]);
-      for (let corpo = 29; corpo >= 19; corpo--) {
+      for (let corpo = 27; corpo >= 19; corpo--) {
         linha.style.fontSize = `${corpo}px`;
         if (alvo.offsetWidth <= LIMITES[i]) break;
       }
     });
 
-    // O ano é ancorado à direita; o modelo ocupa o que sobra, com folga para a
-    // inclinação. offsetWidth é medida de layout: não sofre o scale da prévia.
-    // Modelo e ano ocupam o mesmo patamar visual: os dois terminam no menor corpo
-    // que couber nos respectivos espaços, como na peça de referência.
-    const campoAno = root.querySelector('.v-year');
-    const campoModelo = root.querySelector('.v-model');
-    campoAno.dataset.limite = '430'; // a caixa encolhe com o texto; o teto é fixo
-    const largura = () => Math.max(240, LARGURA - 97 - campoAno.offsetWidth - 45 - 34);
-    // Maior corpo em que os dois cabem: o ano no seu teto e o modelo no que sobra.
-    // Um corpo menor estreita o ano e devolve espaço ao modelo, então a busca é direta.
-    for (let corpo = +campoModelo.dataset.max; corpo >= +campoModelo.dataset.min; corpo--) {
-      campoAno.style.fontSize = campoModelo.style.fontSize = `${corpo}px`;
-      if (!cabe(campoAno)) continue;
-      campoModelo.style.width = `${largura()}px`;
-      if (cabe(campoModelo)) break;
+    // Modelo e ano numa linha só: o maior corpo em que o conjunto cabe na largura útil.
+    // offsetWidth é medida de layout: não sofre o scale da prévia.
+    const titulo6 = root.querySelector('.v-title');
+    for (let corpo = +titulo6.dataset.max; corpo >= +titulo6.dataset.min; corpo--) {
+      titulo6.style.fontSize = `${corpo}px`;
+      if (titulo6.offsetWidth <= +titulo6.dataset.limite) break;
     }
 
     // A versão vai até o marcador do diferencial; sem ele, usa a linha inteira.
     const versao = root.querySelector('.v-version');
-    versao.style.width = `${extra.hidden ? 990 : 690}px`;
+    versao.style.width = `${extra.hidden ? 960 : Math.max(320, 1080 - 70 - extra.offsetWidth - 40 - 60)}px`;
 
-    root.querySelectorAll('.v-fit').forEach((el) => {
-      if (el !== campoAno && el !== campoModelo) fit(el);
-    });
+    root.querySelectorAll('.v-fit').forEach(fit);
     if (escondido) {
       root.hidden = true;
       root.style.visibility = '';
@@ -551,11 +675,11 @@ window.Layout6 = (() => {
   async function ready() {
     await Promise.all([...slideJobs.values()]);
     await Promise.all([
-      document.fonts.load('italic 900 215px "Barlow Condensed"'),
+      document.fonts.load('italic 800 230px "Barlow Condensed"'),
       document.fonts.load('600 31px "Barlow Condensed"')
     ]);
     await document.fonts.ready;
-    if (!window.SOUL_BARLOW_CSS || !document.fonts.check('italic 900 215px "Barlow Condensed"'))
+    if (!window.SOUL_BARLOW_CSS || !document.fonts.check('italic 800 230px "Barlow Condensed"'))
       throw Error('A fonte do layout Carrossel não carregou. Verifique a pasta assets.');
     sync();
     await Promise.all([...root.querySelectorAll('img:not([hidden])')].map((i) => i.decode()));
@@ -571,7 +695,8 @@ window.Layout6 = (() => {
       root.style.visibility = 'hidden';
       root.hidden = false;
     }
-    const estourou = [...root.querySelectorAll('.v-fit')].some((el) => !cabe(el));
+    const titulo6 = root.querySelector('.v-title');
+    const estourou = titulo6.offsetWidth > +titulo6.dataset.limite || [...root.querySelectorAll('.v-fit')].some((el) => !cabe(el));
     if (escondido) {
       root.hidden = true;
       root.style.visibility = '';

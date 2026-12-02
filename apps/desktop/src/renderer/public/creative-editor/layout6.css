@@ -1,22 +1,37 @@
-/* Layout 06 · Vitrine — 1080 × 1350 (4:5).
-   Recomposição da peça de referência (598 × 806): as faixas de texto, cartões e rodapé
-   mantêm a altura proporcional; só a área da fotografia foi encurtada, como manda a
-   especificação — nada é achatado. Faixas: 0-96 friso · 80-419 cabeçalho ·
-   333-503 cartões · 503-1122 foto · 1122-1350 rodapé. */
+/* Layout 06 · Carrossel — 1080 × 1440 (3:4), três peças com a mesma grade.
+   Segue a peça de referência da Soul Cars (Cronos 2024). As medidas da arte ficam nas
+   variáveis --c6-* abaixo: a skill /carrossel ajusta primeiro aqui, depois o JS.
+   Faixas: 0-104 friso · 104-432 cabeçalho · 432-628 cartões · 628-1226 foto ·
+   1226-1440 rodapé. layout6.js lê as mesmas alturas (ALTURA, ALTURA_FOTO). */
 
 #creative6 {
+  --c6-friso: 104px;
+  --c6-cabecalho: 328px;
+  --c6-cartoes-topo: 432px;
+  --c6-cartoes: 196px;
+  --c6-foto-topo: 628px;
+  --c6-foto: 598px;
+  --c6-rodape-topo: 1226px;
+  --c6-rodape: 214px;
+  --c6-margem: 60px;
+  /* Cobre metálico: base escura, faixa especular clara no terço superior. */
+  --c6-cobre: linear-gradient(180deg, #9a6238 0%, #c8875a 22%, #ecc29c 44%, #d39a6c 58%, #a96a3e 80%, #7e4a28 100%);
+  --c6-cobre-claro: linear-gradient(180deg, #f6d2b0 0%, #e2a979 48%, #b87b48 100%);
+  --c6-tinta: #0b0b0b;
+
   position: absolute;
   inset: 0;
   width: 1080px;
-  height: 1350px;
+  height: 1440px;
   overflow: hidden;
   isolation: isolate;
-  background: #ece3dc;
-  color: #0b0b0b;
+  background: #ece6e1;
+  color: var(--c6-tinta);
   font-family: 'Barlow Condensed', 'Roboto Condensed', 'Montserrat', Arial, sans-serif;
 }
 #creative6[hidden],
-#creative6 img[hidden] {
+#creative6 img[hidden],
+#creative6 .v-extra[hidden] {
   display: none;
 }
 #creative6 p,
@@ -25,13 +40,12 @@
   margin: 0;
   display: block;
 }
-/* Itálico real da Barlow Condensed Black (inclinação de 7°), mais 3° de skew para
-   chegar aos ~10° da peça de referência. Nada de itálico sintético: ele varia de
-   máquina para máquina e não sobrevive à exportação. */
+/* Itálico real da Barlow Condensed ExtraBold (800) mais 3° de skew: chega aos ~10° da
+   referência sem itálico sintético, que muda de máquina para máquina. */
 #creative6 .v-it {
   display: inline-block;
   font-style: italic;
-  font-weight: 900;
+  font-weight: 800;
   transform: skewX(-3deg);
   transform-origin: center;
 }
@@ -46,97 +60,91 @@
   left: 0;
   top: 0;
   width: 1080px;
-  height: 96px;
+  height: var(--c6-friso);
   overflow: hidden;
   z-index: 3;
-  /* base mais alta à direita, com a quebra no eixo central da arte */
-  clip-path: polygon(0 0, 1080px 0, 1080px 80px, 555px 80px, 540px 96px, 0 96px);
   background:
-    radial-gradient(ellipse 46% 180% at 86% 40%, #262220 0%, rgba(38, 34, 32, 0) 70%),
-    linear-gradient(97deg, #0d0d0d 0%, #131110 58%, #1a1817 100%);
+    radial-gradient(ellipse 40% 160% at 88% 30%, #2a2522 0%, rgba(42, 37, 34, 0) 70%),
+    linear-gradient(97deg, #0c0c0c 0%, #121010 58%, #1b1817 100%);
 }
 .v-stripe {
   position: absolute;
   top: -10px;
-  width: 11px;
-  height: 120px;
-  transform: skewX(-30deg);
-  background: linear-gradient(180deg, #e5bf9c 0%, #c79a72 45%, #9d7047 100%);
+  width: 12px;
+  height: 130px;
+  transform: skewX(-32deg);
+  background: linear-gradient(180deg, #ecc7a3 0%, #c99a70 45%, #9a6c44 100%);
 }
 
 /* ---------- B · cabeçalho ---------- */
 .v-head {
   position: absolute;
   left: 0;
-  top: 80px;
+  top: var(--c6-friso);
   width: 1080px;
-  height: 253px;
+  height: var(--c6-cabecalho);
   z-index: 1;
   background:
-    radial-gradient(ellipse 78% 130% at 26% 34%, #f3eae6 0%, #efe6e0 46%, #e9e0d8 100%);
+    radial-gradient(ellipse 80% 120% at 30% 30%, #f6f1ed 0%, #f0e9e4 50%, #e9e1db 100%);
 }
-.v-model {
+/* Modelo e ano numa linha só, separados por um espaço, como na referência. */
+.v-title {
   position: absolute;
-  left: 45px;
-  top: 10px;
-  height: 174px;
-  line-height: 174px;
-  font-weight: 700;
-  letter-spacing: -2px;
+  left: var(--c6-margem);
+  top: 30px;
+  height: 200px;
+  display: flex;
+  align-items: baseline;
+  gap: 0.2em;
+  white-space: nowrap;
 }
-/* G1 — cobre acetinado. O recorte em texto vai no próprio elemento do texto:
-   aplicado no pai, o navegador não pinta os glifos do filho. */
+.v-model,
+.v-year {
+  font-size: 1em; /* o h2 traria 1.5em do navegador: modelo e ano têm o mesmo corpo */
+  line-height: 200px;
+  letter-spacing: -1px;
+}
+.v-year {
+  color: var(--c6-tinta);
+}
+/* O recorte em texto vai no próprio elemento do texto: no pai o navegador não pinta
+   os glifos do filho. A folga lateral evita cortar as pontas do itálico. */
 #creative6 .v-model .v-it {
-  background: linear-gradient(168deg, #a86a3d 0%, #b7794c 16%, #c08a61 38%, #d6a980 58%, #bb8155 80%, #946038 100%);
+  background: var(--c6-cobre);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  /* O recorte do degradê vai só até a caixa do texto; o itálico passa dela e as pontas
-     (S inicial, O final) saíam cortadas. A folga é devolvida com margem negativa. */
-  padding: 0 0.14em;
-  margin: 0 -0.14em;
-}
-.v-year {
-  position: absolute;
-  right: 97px;
-  top: 10px;
-  text-align: right;
-  height: 174px;
-  line-height: 174px;
-  font-weight: 700;
-  letter-spacing: -2px;
-  color: #0a0a0a;
+  padding: 0 0.12em;
+  margin: 0 -0.12em;
 }
 .v-version {
   position: absolute;
-  left: 45px;
-  top: 196px;
-  width: 690px;
-  height: 52px;
-  line-height: 52px;
-  font-weight: 700;
+  left: var(--c6-margem);
+  top: 240px;
+  height: 62px;
+  line-height: 62px;
   letter-spacing: 0;
-  color: #0b0b0b;
+  color: var(--c6-tinta);
 }
 .v-extra {
   position: absolute;
-  left: 757px;
-  top: 202px;
-  height: 40px;
+  right: 70px;
+  top: 246px;
+  height: 50px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 .v-dot {
   width: 22px;
   height: 22px;
   border-radius: 50%;
   flex: none;
-  background: linear-gradient(145deg, #d6a980 0%, #b7794c 55%, #8f5a30 100%);
+  background: linear-gradient(145deg, #e2b58c 0%, #b7794c 55%, #8f5a30 100%);
 }
 .v-extra b {
-  font-size: 32px;
-  font-weight: 700;
+  font-size: 40px;
+  line-height: 50px;
   letter-spacing: 0.5px;
   white-space: nowrap;
 }
@@ -145,37 +153,37 @@
 .v-cards {
   position: absolute;
   left: 0;
-  top: 333px;
+  top: var(--c6-cartoes-topo);
   width: 1080px;
-  height: 170px;
+  height: var(--c6-cartoes);
   z-index: 1;
-  background: #efe6e0;
+  background: #f0eae5;
 }
 .v-card {
   position: absolute;
   inset: 0;
 }
-/* Os vãos entre os três polígonos são os filetes off-white da referência. */
+/* Os vãos entre os três polígonos são os filetes claros da referência. */
 .v-card-price {
-  clip-path: polygon(0 0, 437px 0, 378px 170px, 0 170px);
-  background: linear-gradient(135deg, #0e0e0e 0%, #0b0b0b 60%, #080808 100%);
+  clip-path: polygon(0 0, 446px 0, 378px 196px, 0 196px);
+  background: linear-gradient(135deg, #111 0%, #0b0b0b 60%, #070707 100%);
 }
 .v-card-fuel {
-  clip-path: polygon(442px 0, 749px 0, 691px 170px, 384px 170px);
+  clip-path: polygon(452px 0, 764px 0, 696px 196px, 384px 196px);
   background:
-    radial-gradient(ellipse 70% 90% at 30% 20%, rgba(255, 221, 187, 0.3) 0%, rgba(255, 221, 187, 0) 70%),
-    linear-gradient(130deg, #c98249 0%, #e0a977 44%, #c07c45 74%, #ac6b37 100%);
+    radial-gradient(ellipse 70% 90% at 32% 18%, rgba(255, 225, 195, 0.35) 0%, rgba(255, 225, 195, 0) 70%),
+    linear-gradient(125deg, #b97a4b 0%, #dca679 42%, #c4895a 70%, #9e653b 100%);
 }
 .v-card-gear {
-  clip-path: polygon(755px 0, 1080px 0, 1080px 170px, 697px 170px);
-  background: linear-gradient(158deg, #e6e0dc 0%, #dcd1ca 58%, #d3c7bf 100%);
+  clip-path: polygon(770px 0, 1080px 0, 1080px 196px, 702px 196px);
+  background: linear-gradient(158deg, #ebe6e2 0%, #ddd5cf 58%, #d2c8c1 100%);
 }
 .v-label {
   position: absolute;
-  height: 30px;
-  line-height: 30px;
-  top: 24px;
-  font-size: 31px;
+  top: 28px;
+  height: 34px;
+  line-height: 34px;
+  font-size: 29px;
   font-weight: 600;
   font-style: normal;
   letter-spacing: 1.5px;
@@ -183,33 +191,33 @@
 }
 .v-value {
   position: absolute;
+  top: 82px;
+  height: 92px;
+  line-height: 92px;
   text-align: center;
-  font-weight: 700;
-  letter-spacing: -1px;
+  letter-spacing: -0.5px;
+}
+.v-rule {
+  position: absolute;
+  top: 70px;
+  height: 2px;
 }
 .v-price-label {
   left: 70px;
-  width: 242px;
+  width: 260px;
   color: #f1e8e4;
 }
 .v-price-rule {
-  position: absolute;
-  left: 70px;
-  top: 60px;
-  width: 242px;
-  height: 3px;
-  background: linear-gradient(90deg, rgba(150, 112, 77, 0) 0%, #b7794c 25%, #d6a980 50%, #b7794c 75%, rgba(150, 112, 77, 0) 100%);
+  left: 80px;
+  width: 240px;
+  background: linear-gradient(90deg, rgba(150, 112, 77, 0) 0%, #b7794c 25%, #e0b48a 50%, #b7794c 75%, rgba(150, 112, 77, 0) 100%);
 }
 .v-price {
-  left: 18px;
-  width: 352px;
-  top: 72px;
-  height: 76px;
-  line-height: 76px;
+  left: 22px;
+  width: 360px;
 }
-/* G3 — dourado de alto contraste sobre o preto. */
 #creative6 .v-price .v-it {
-  background: linear-gradient(165deg, #f3c8a4 0%, #dda16c 46%, #b47845 100%);
+  background: var(--c6-cobre-claro);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -217,41 +225,37 @@
   margin: 0 -0.1em;
 }
 .v-fuel-label {
-  left: 462px;
-  width: 218px;
-  color: #141008;
+  left: 458px;
+  width: 250px;
+  color: #17110b;
+}
+.v-fuel-rule {
+  left: 508px;
+  width: 150px;
+  background: rgba(40, 24, 12, 0.35);
 }
 .v-fuel {
-  left: 450px;
-  width: 234px;
-  top: 62px;
-  height: 92px;
-  line-height: 92px;
-  color: #100d07;
+  left: 442px;
+  width: 262px;
+  color: #100c07;
 }
 .v-gear-label {
-  left: 802px;
-  width: 200px;
+  left: 790px;
+  width: 240px;
   color: #15110e;
 }
 .v-gear-rule {
-  position: absolute;
-  left: 820px;
-  top: 58px;
-  width: 164px;
-  height: 1px;
-  background: rgba(120, 104, 94, 0.45);
+  left: 835px;
+  width: 150px;
+  background: rgba(120, 104, 94, 0.5);
 }
 .v-gear {
-  left: 722px;
-  width: 322px;
-  top: 72px;
-  height: 74px;
-  line-height: 74px;
+  left: 752px;
+  width: 300px;
   color: #15110e;
 }
 
-/* ---------- D · fotografia ---------- */
+/* ---------- controles do editor (fora da arte) ---------- */
 .v-carousel-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -286,21 +290,26 @@
 }
 .v-crop-carousel[hidden] { display: none; }
 .v-crop-carousel:disabled { opacity: 0.6; cursor: wait; }
+.v-floor-toggle { display: flex; align-items: center; gap: 8px; }
+.v-floor-toggle input { width: auto; }
+
+/* ---------- D · fotografia (estúdio) ---------- */
+/* Parede clara com luz central, horizonte suave e um palco elíptico iluminado sob o
+   carro: é o que faz o recorte parecer apoiado e não colado. */
 .v-photo {
   position: absolute;
   left: 0;
-  top: 503px;
+  top: var(--c6-foto-topo);
   width: 1080px;
-  height: 619px;
+  height: var(--c6-foto);
   overflow: hidden;
   z-index: 1;
   isolation: isolate;
   background:
-    /* Piso acetinado, curva contínua e parede iluminada por uma fonte ampla.
-       A curva fica atrás do carro; não desenha uma linha de horizonte. */
-    radial-gradient(ellipse 70% 38% at 35% 105%, #fffdf8, transparent 95%),
-    radial-gradient(ellipse 58% 85% at 32% 12%, #ffffff 8%, rgba(255, 255, 255, 0) 96%),
-    linear-gradient(180deg, #f2e9d9 0%, #faf6ed 40%, #eee2cc 62%, #f6edde 78%, #fffaf1 100%);
+    radial-gradient(ellipse 46% 15% at 50% 85%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.6) 55%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 62% 26% at 50% 84%, rgba(255, 255, 255, 0) 70%, rgba(150, 132, 118, 0.12) 86%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 60% 55% at 50% 30%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(180deg, #e9e5e1 0%, #f3f0ed 40%, #e2dcd6 60%, #ebe6e1 74%, #f4f1ee 100%);
 }
 /* Foto com fundo próprio: preenche a faixa e o estúdio sintético sai de cena. */
 .v-photo.v-real {
@@ -310,22 +319,22 @@
   position: absolute;
   inset: 0;
   width: 1080px;
-  height: 619px;
+  height: var(--c6-foto);
   pointer-events: none;
 }
 .v-shadow { z-index: 2; }
-.v-floor-toggle { display: flex; align-items: center; gap: 8px; }
-.v-floor-toggle input { width: auto; }
+.v-original-floor { z-index: 2; }
 .v-photo:not(.v-studio) .v-layer {
   display: none;
 }
+/* Caixa do carro: o JS escolhe largura e altura por pose; o pé fica na linha de piso
+   comum às três peças (44 px acima do rodapé). */
 .v-car {
   position: absolute;
-  left: 50%;
-  top: 14px;
-  bottom: 26px;
-  width: 860px;
-  transform: translateX(-50%);
+  left: 40px;
+  top: 30px;
+  bottom: 44px;
+  width: 1000px;
   z-index: 3;
 }
 .v-car img {
@@ -340,7 +349,6 @@
   top: 0;
   bottom: 0;
   width: 1080px;
-  transform: none;
 }
 .v-photo.v-real .v-car img {
   object-fit: cover;
@@ -351,46 +359,48 @@
 .v-foot {
   position: absolute;
   left: 0;
-  top: 1122px;
+  top: var(--c6-rodape-topo);
   width: 1080px;
-  height: 228px;
+  height: var(--c6-rodape);
   z-index: 2;
-  background: #e6dcd5;
+  background: #ebe4de;
 }
 .v-copper {
   position: absolute;
   inset: 0;
-  clip-path: polygon(0 0, 152px 0, 31px 228px, 0 228px);
+  clip-path: polygon(0 0, 150px 0, 36px 214px, 0 214px);
   background: linear-gradient(152deg, #9b572c 0%, #d58b56 46%, #a9663a 72%, #8f4b26 100%);
 }
 .v-copper-edge {
   position: absolute;
   inset: 0;
-  clip-path: polygon(152px 0, 159px 0, 38px 228px, 31px 228px);
+  clip-path: polygon(150px 0, 157px 0, 43px 214px, 36px 214px);
   background: #0d0d0d;
 }
 .v-black {
   position: absolute;
   inset: 0;
-  clip-path: polygon(553px 0, 1080px 0, 1080px 228px, 551px 228px, 466px 119px);
-  background: #0d0d0d;
+  clip-path: polygon(560px 0, 1080px 0, 1080px 214px, 558px 214px, 478px 112px);
+  background:
+    radial-gradient(ellipse 60% 90% at 75% 50%, #1d1a18 0%, rgba(29, 26, 24, 0) 80%),
+    #0c0c0c;
 }
 .v-contact {
   position: absolute;
-  left: 170px;
+  left: 175px;
   display: flex;
   align-items: center;
   gap: 16px;
   font-family: 'Montserrat', Arial, sans-serif;
-  font-size: 29px;
+  font-size: 27px;
   font-weight: 400;
   letter-spacing: 0.2px;
   color: #17120e;
   white-space: nowrap;
 }
 .v-contact svg {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   flex: none;
   fill: none;
   stroke: #96704d;
@@ -398,25 +408,19 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.v-c1 {
-  top: 30px;
-}
-.v-c2 {
-  top: 81px;
-}
-.v-c3 {
-  top: 132px;
-}
+.v-c1 { top: 30px; }
+.v-c2 { top: 82px; }
+.v-c3 { top: 134px; }
 /* Logotipo original da revenda, recortado do arquivo em duas partes
    (símbolo + marca verbal) para formar o bloco horizontal da referência. */
 .v-logo {
   position: absolute;
-  left: 585px;
+  left: 600px;
   top: 0;
-  height: 228px;
+  height: 214px;
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 20px;
 }
 .v-mark,
 .v-word {
@@ -425,29 +429,29 @@
   flex: none;
 }
 .v-mark {
-  width: 138px;
-  height: 128px;
+  width: 124px;
+  height: 115px;
 }
 .v-mark img {
   position: absolute;
-  width: 227.6px;
-  height: 210.9px;
-  left: -44.6px;
-  top: -4.4px;
+  width: 204.8px;
+  height: 189.8px;
+  left: -40.1px;
+  top: -4px;
 }
 .v-word {
-  width: 290px;
-  height: 72px;
+  width: 261px;
+  height: 65px;
 }
 .v-word img {
   position: absolute;
-  width: 303.6px;
-  height: 280.6px;
-  left: -6.6px;
-  top: -204px;
+  width: 273.2px;
+  height: 252.5px;
+  left: -5.9px;
+  top: -183.6px;
 }
 
-.v-original-floor { z-index: 2; }
+/* ---------- navegação da prévia (fora da arte) ---------- */
 .v-preview-nav {
   display: flex;
   align-items: center;

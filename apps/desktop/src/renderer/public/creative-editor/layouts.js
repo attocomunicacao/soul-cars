@@ -36,7 +36,7 @@ window.Layouts = (() => {
     document.querySelector('.v-inputs').closest('.editor-section')?.toggleAttribute('hidden', selected !== 6);
     window.ajustarPrevia?.(); sync();
     const resolution = document.querySelector('#export-resolution');
-    if (resolution) for (const option of resolution.options) option.textContent = `${option.value === '1' ? 'Padrão' : 'Alta'} · ${1080 * Number(option.value)} × ${(selected === 6 ? 1350 : 1920) * Number(option.value)}`;
+    if (resolution) for (const option of resolution.options) option.textContent = `${option.value === '1' ? 'Padrão' : 'Alta'} · ${1080 * Number(option.value)} × ${(selected === 6 ? 1440 : 1920) * Number(option.value)}`;
   }
   document.querySelectorAll('[data-layout]').forEach(button => {
     button.addEventListener('click', () => choose(Number(button.dataset.layout)));

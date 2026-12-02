@@ -2,6 +2,17 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · versões em [SemVer](https://semver.org/lang/pt-BR/). Cada seção `## [x.y.z]` vira as notas da versão exibidas no Soul Cars Launcher.
 
+## [1.8.0]
+
+Carrossel no padrão da peça de referência.
+
+- **Carrossel em 1080 × 1440 (3:4)**, o formato da grade atual do Instagram, nas três peças.
+- **Título numa linha só**: modelo em cobre metálico e ano em preto lado a lado, na nova fonte Barlow Condensed ExtraBold, sem o buraco entre os dois.
+- **Versão sem repetir o câmbio** ("AT AUTOMÁTICO" vira "AUTOMÁTICO") e o diferencial ("● BAIXO KM") alinhado à direita; sem diferencial, não sobra a bolinha solta.
+- **Cartões contidos**: preço, combustível e câmbio cabem no próprio trapézio, todos com o filete sob o rótulo.
+- **Frente nivelada**: foto de frente ou traseira tirada com a câmera torta é endireitada sozinha, e o carro fica centralizado pela grade e pela placa.
+- **Carro em estúdio**: enquadramento pela pose (frente com ~60% da largura, 3/4 e lateral maiores), mesma altura e mesma linha de piso nas três peças, palco iluminado e sombra no chão.
+
 ## [1.7.0]
 
 Vídeo pronto para o Mercado Livre.

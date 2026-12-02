@@ -184,12 +184,12 @@ app.on("browser-window-created", (_e, w) => {
         throw new Error("Arquivo exportado não é PNG.");
       const carrossel = nativeImage.createFromPath(r.png3D);
       const tamanho = carrossel.getSize();
-      if (tamanho.width !== 2160 || tamanho.height !== 2700)
+      if (tamanho.width !== 2160 || tamanho.height !== 2880)
         throw new Error("O carrossel 3D não saiu em alta resolução.");
       // A foto sintética é cinza; laranja na faixa da foto revelaria que os
       // pontos ou as linhas do molde de conferência vazaram para o PNG.
       const pixels = carrossel.toBitmap();
-      for (let y = 1240; y < 2240; y += 2) {
+      for (let y = 1256; y < 2452; y += 2) {
         for (let x = 2; x < 2158; x += 2) {
           const i = (y * 2160 + x) * 4;
           const [b, g, vermelho] = pixels.subarray(i, i + 3);
