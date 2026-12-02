@@ -286,8 +286,10 @@ export function Production({
         </p>
         <p>
           {status?.video_final
-            ? "✓ Vídeo editado disponível na pasta do veículo"
-            : "O Editor Mágico gera o vídeo com tarjas, legendas e trilha."}
+            ? status.video_leve
+              ? "✓ Vídeo editado disponível na pasta do veículo e versão para anúncio em ANUNCIO"
+              : "✓ Vídeo editado disponível na pasta do veículo"
+            : "O Editor Mágico gera o vídeo com tarjas, legendas e trilha, e também a versão para anúncio (Meta e Mercado Livre)."}
         </p>
         <div className="actions">
           <button
@@ -320,7 +322,11 @@ export function Production({
           )}
         </div>
         {status?.video_final_bytes != null && (
-          <p>Final: {mb(status.video_final_bytes)}</p>
+          <p>
+            Final: {mb(status.video_final_bytes)}
+            {status.video_leve_bytes != null &&
+              ` · Anúncio (Meta e Mercado Livre): ${mb(status.video_leve_bytes)}`}
+          </p>
         )}
       </fieldset>
     </div>

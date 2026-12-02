@@ -196,6 +196,30 @@ class TestVersaoLeve(unittest.TestCase):
             self.assertEqual(list((root / "ANUNCIO").iterdir()), [])
 
 
+    @unittest.skipUnless(TEM_FFMPEG, "ffmpeg não encontrado")
+    def test_usa_o_final_informado_mesmo_com_outro_video_final_na_pasta(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            root = Path(pasta)
+            final = root / "VIDEO_TESTE.mp4"
+            criar_video_final(final)
+            (root / "VIDEO_ANTIGO.mp4").write_bytes(b"x")  # sem o final informado, seriam 2
+            saida = leve.gerar(str(root), final=final)
+            self.assertEqual(saida, root / "ANUNCIO" / "ANUNCIO_TESTE.mp4")
+            self.assertEqual(codec_video(saida), "h264")
+
+
+class TestAnuncioNoRender(unittest.TestCase):
+    def test_render_gera_a_versao_para_anuncio_do_video_pronto(self):
+        with mock.patch("light_export.gerar") as gerar, mock.patch.object(render, "log"):
+            render.gerar_anuncio(Path("pasta"), Path("pasta/VIDEO_A.mp4"))
+        gerar.assert_called_once_with("pasta", final=Path("pasta/VIDEO_A.mp4"))
+
+    def test_falha_da_versao_para_anuncio_vira_so_aviso(self):
+        with mock.patch("light_export.gerar", side_effect=RuntimeError("sem codificador")),                 mock.patch.object(render, "log") as log:
+            render.gerar_anuncio(Path("pasta"), Path("pasta/VIDEO_A.mp4"))
+        self.assertIn("versão para anúncio não gerada: sem codificador", log.call_args[0][0])
+
+
 class TestTrilha(unittest.TestCase):
     def test_ordem_de_busca_veiculo_depois_embutida_depois_dados(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict("os.environ", {"SOUL_DATA_DIR": d}):
