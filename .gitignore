@@ -21,10 +21,6 @@ apps/engine/.venv/
 # Dados da loja (pesados, ficam dentro do projeto, nunca vão para o GitHub)
 /dados-loja/
 
-# Trilha do vídeo: origem/licença não documentada, não é redistribuída. Coloque a sua em
-# %APPDATA%/soul-cars-app/trilha/TRILHA.flac (ou em PROJETO/ASSETS do veículo).
-apps/engine/video/assets/TRILHA.*
-
 # Restos locais da reestruturação
 .restructure/
 .ruff_cache/
