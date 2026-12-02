@@ -13,12 +13,19 @@ O modelo é baixado no primeiro uso.
 from __future__ import annotations
 
 import io
+import os
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+
+# O rembg importa o pymatting (alpha matting, que não usamos), e ele compila funções paralelas
+# do numba já na importação. Isso carrega a DLL numba/np/ufunc/workqueue.pyd, que o Smart App
+# Control do Windows bloqueia ("An Application Control policy has blocked this file").
+# Sem o JIT, o numba não carrega DLL nenhuma e o recorte não muda (só usamos only_mask).
+os.environ.setdefault("NUMBA_DISABLE_JIT", "1")
 
 MODELO = "birefnet-general-lite"
 MODELO_RAPIDO = "isnet-general-use"  # ~4 s, mas pode cortar vidro escuro e teto solar
