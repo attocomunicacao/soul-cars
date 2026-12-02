@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · versões em [SemVer](https://semver.org/lang/pt-BR/). Cada seção `## [x.y.z]` vira as notas da versão exibidas no Soul Cars Launcher.
 
+## [1.6.2]
+
+Nova trilha sonora dos vídeos.
+
+- **Trilha "Festival" (Topher Mohr e Alex Elena)**: o Editor Mágico passa a usar essa música em todos os vídeos. Ela já vem com o app e substitui a trilha antiga. Uma `TRILHA.*` na pasta `PROJETO/ASSETS` do carro continua tendo prioridade.
+
 ## [1.6.1]
 
 Correção do recorte de fundo.

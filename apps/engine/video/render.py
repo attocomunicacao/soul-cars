@@ -55,14 +55,15 @@ NOMES_TRILHA = ("TRILHA.wav", "TRILHA.flac", "TRILHA.mp3")
 
 
 def pasta_trilha_do_app() -> Path | None:
-    """Pasta `trilha` dentro dos dados do app: a trilha padrão do usuário (o instalador não leva trilha)."""
+    """Pasta `trilha` dentro dos dados do app: reserva usada só se o app vier sem trilha embutida."""
     dados = os.environ.get("SOUL_DATA_DIR")
     return Path(dados) / "trilha" if dados else None
 
 
 def localizar_trilha(assets: Path) -> Path | None:
-    """Trilha do vídeo: a da pasta ASSETS do veículo, depois a do app (dados do usuário), depois uma cópia local em engine/assets."""
-    pastas = [assets, pasta_trilha_do_app(), ENGINE / "assets"]
+    """Trilha do vídeo: a da pasta ASSETS do veículo, depois a embutida no app (engine/assets, "Festival"),
+    depois a da pasta de dados do usuário (reserva)."""
+    pastas = [assets, ENGINE / "assets", pasta_trilha_do_app()]
     return next((p for base in pastas if base for n in NOMES_TRILHA if (p := base / n).is_file()), None)
 
 
@@ -304,7 +305,7 @@ def main(folder: str, veiculo: str, motor: str, preco: str) -> None:
     if root.name.upper() in ("PROJETO", "VIDEO"):
         root = root.parent
     assets = proj / "ASSETS"
-    # A trilha do app vai em FLAC (mesmo áudio da WAV, arquivo menor); a da pasta ASSETS tem prioridade.
+    # A trilha embutida no app é a padrão; a da pasta ASSETS do veículo tem prioridade.
     trilha = localizar_trilha(assets)
     logo = next((p for p in [assets / "soul-logo.jpg", assets / "LOGO_SOUL.jpg", ENGINE / "assets/soul-logo.jpg"] if p.exists()), None)
     model = (root.name.split("_") + ["SAIDA", "SAIDA"])[1]

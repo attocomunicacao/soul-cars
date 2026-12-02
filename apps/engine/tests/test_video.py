@@ -197,17 +197,22 @@ class TestVersaoLeve(unittest.TestCase):
 
 
 class TestTrilha(unittest.TestCase):
-    def test_ordem_de_busca_veiculo_depois_app_e_sem_trilha_embutida(self):
+    def test_ordem_de_busca_veiculo_depois_embutida_depois_dados(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict("os.environ", {"SOUL_DATA_DIR": d}):
             dados = Path(d)
             assets = dados / "veiculo" / "ASSETS"
             assets.mkdir(parents=True)
-            with mock.patch.object(render, "ENGINE", dados / "engine"):  # sem cópia local
+            engine = dados / "engine"
+            with mock.patch.object(render, "ENGINE", engine):
                 self.assertIsNone(render.localizar_trilha(assets))
                 (dados / "trilha").mkdir()
-                do_app = dados / "trilha" / "TRILHA.flac"
-                do_app.write_bytes(b"app")
-                self.assertEqual(render.localizar_trilha(assets), do_app)
+                do_usuario = dados / "trilha" / "TRILHA.flac"
+                do_usuario.write_bytes(b"usuario")
+                self.assertEqual(render.localizar_trilha(assets), do_usuario)
+                (engine / "assets").mkdir(parents=True)
+                embutida = engine / "assets" / "TRILHA.mp3"
+                embutida.write_bytes(b"app")
+                self.assertEqual(render.localizar_trilha(assets), embutida)
                 do_veiculo = assets / "TRILHA.wav"
                 do_veiculo.write_bytes(b"veiculo")
                 self.assertEqual(render.localizar_trilha(assets), do_veiculo)
@@ -220,9 +225,8 @@ class TestTrilha(unittest.TestCase):
             with mock.patch.object(render, "ENGINE", Path(d)):
                 self.assertIsNone(render.localizar_trilha(Path(d) / "ASSETS"))
 
-    def test_trilha_nao_vai_no_repositorio(self):
-        raiz = Path(__file__).resolve().parents[3]
-        self.assertIn("TRILHA", (raiz / ".gitignore").read_text(encoding="utf-8"))
+    def test_app_traz_trilha_festival(self):
+        self.assertTrue((render.ENGINE / "assets" / "TRILHA.mp3").is_file())
 
 
 class TestRunFfmpeg(unittest.TestCase):

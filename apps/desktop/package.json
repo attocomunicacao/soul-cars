@@ -72,8 +72,7 @@
           "!.venv/**",
           "!tests/**",
           "!**/__pycache__/**",
-          "!**/*.pyc",
-          "!video/assets/TRILHA.*"
+          "!**/*.pyc"
         ]
       },
       {

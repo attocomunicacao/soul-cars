@@ -28,7 +28,7 @@ Em desenvolvimento, o ambiente é apps/engine/.venv. No app instalado, **Instala
 | OCR | Pillow, pytesseract, Tesseract; tessdata/por.traineddata acompanha o app |
 | Recorte | rembg, ONNX Runtime, SciPy e BiRefNet-lite (padrão); ISNet (rápido) e BiRefNet completo opcionais |
 | Fotos | modelo de visão local conforme visao.py |
-| Vídeo | FFmpeg/ffprobe, faster-whisper, Pillow; fonte e logo acompanham o app; a trilha é sua (veja o guia 08) |
+| Vídeo | FFmpeg/ffprobe, faster-whisper, Pillow; fonte, logo e a trilha padrão ("Festival") acompanham o app |
 
 Licenças das bibliotecas, dos modelos e dos arquivos embutidos: [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) (gerado por `scripts/generate-license-notices.py`; nenhuma dependência é de copyleft forte). Modelos de recorte/visão/transcrição são baixados quando utilizados. Instalar bibliotecas não baixa todos os pesos. Estoque, balanço, ficha manual, DES.md sem IA, publicação, relatórios e editor manual funcionam sem automações Python. CNW exige rede (consulta pública). O motor não chama nenhum serviço pago e não existe chave no código: os textos de IA saem pelo prompt pronto, colado no chat do usuário.
 
