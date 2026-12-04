@@ -79,10 +79,21 @@ class TestBusca(unittest.TestCase):
 class TestFicha(unittest.TestCase):
     def setUp(self):
         self.linhas = cnw._linhas(FICHA)
-        self.rotulos = {cnw._sem_acento(x) for x in [
-            "Ano", "Combustível", "Configuração", "Lugares", "Portas", "Câmbio",
-            "Código do câmbio", "Assistência", "TRANSMISSÃO", "DIREÇÃO",
-        ]}
+        self.rotulos = {
+            cnw._sem_acento(x)
+            for x in [
+                "Ano",
+                "Combustível",
+                "Configuração",
+                "Lugares",
+                "Portas",
+                "Câmbio",
+                "Código do câmbio",
+                "Assistência",
+                "TRANSMISSÃO",
+                "DIREÇÃO",
+            ]
+        }
 
     def test_campos_tecnicos(self):
         valor = lambda r, n=1: cnw._valor_apos(self.linhas, r, self.rotulos, n)  # noqa: E731
@@ -90,7 +101,7 @@ class TestFicha(unittest.TestCase):
         self.assertEqual(valor("Lugares"), "5")
         self.assertEqual(valor("Portas"), "4")
         self.assertEqual(valor("Câmbio", 2), "Manual de 5 marchas")
-        depois = self.linhas[next(i for i, linha in enumerate(self.linhas) if cnw._sem_acento(linha) == "DIRECAO"):]
+        depois = self.linhas[next(i for i, linha in enumerate(self.linhas) if cnw._sem_acento(linha) == "DIRECAO") :]
         self.assertEqual(cnw._valor_apos(depois, "Assistência", self.rotulos, 1), "Elétrica")
 
     def test_so_equipamentos_de_serie(self):

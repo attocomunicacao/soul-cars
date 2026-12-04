@@ -1,6 +1,7 @@
 /**
  * Aba Criativos: hospeda o editor de criativos (iframe em public/creative-editor) e
- * exporta as artes PNG para a pasta CRIATIVO do veículo.
+ * exporta as artes PNG para a pasta CRIATIVO do veículo. Para o Carrossel, pede ao motor
+ * as peças do estúdio (fotos 1, 2 e 4) e repassa o andamento ao editor.
  */
 import { textoDoErro } from "../../../app/components";
 import { useEffect, useRef, useState } from "react";
@@ -12,6 +13,8 @@ import {
   salvarCriativo,
   salvarFoto,
   localizarFotosVitrine,
+  prepararCarrossel,
+  resumoDoCarrossel,
   FOTOS_VITRINE,
   ehSlot,
 } from "../../../lib/vehicle-files";
@@ -21,7 +24,7 @@ import {
   formatNumber,
   shortGearbox,
 } from "../../../lib/description-generator";
-import { gravarNaPasta, recortarArquivo } from "../../../lib/production-status";
+import { gravarNaPasta } from "../../../lib/production-status";
 
 export function Creatives({
   veiculo: v,
@@ -41,22 +44,45 @@ export function Creatives({
       data,
       location.protocol === "file:" ? "*" : location.origin,
     );
-  async function vitrine() {
-    if (!v.pasta) throw new Error("Vincule a pasta do veículo.");
+  /** Gera no motor as peças do estúdio das fotos 1, 2 e 4 (uma por vez; a já pronta volta
+   *  na hora) e manda o resultado ao editor. Com `numero`, refaz só aquela peça. Em erro,
+   *  avisa o editor para destravar quem espera (o Baixar). */
+  async function vitrine(pedido: { numero?: unknown; refazer?: unknown } = {}) {
     post({ type: "soul:vitrine-cropping", active: true });
     try {
-      const { fotos, pastaFotos } = await localizarFotosVitrine(v.pasta);
-      for (const f of fotos) {
-        if (!f.recorte && f.origem)
-          await recortarArquivo(
-            f.origem,
-            `${pastaFotos}/${f.numero}_sem_fundo.png`,
-          );
-      }
+      const pasta = v.pasta;
+      if (!pasta) throw new Error("Vincule a pasta do veículo.");
+      const numero = FOTOS_VITRINE.find((n) => n === pedido.numero);
+      if (pedido.numero !== undefined && numero === undefined)
+        throw new Error("Foto do carrossel inválida.");
+      const temRecorte = async () =>
+        (await localizarFotosVitrine(pasta)).fotos.some(
+          (f) => f.numero === 1 && f.recorte,
+        );
+      const recorteAntes = await temRecorte();
+      const pecas = await prepararCarrossel(
+        pasta,
+        (texto) => post({ type: "soul:vitrine-progress", texto }),
+        { numero, refazer: pedido.refazer === true },
+      );
       post({
         type: "soul:vitrine-photos",
-        photos: await carregarFotosVitrine(v.pasta),
+        photos: await carregarFotosVitrine(pasta),
       });
+      // O estúdio grava o recorte revisado da foto 1 quando ainda não havia um: o Tráfego
+      // Pago passa a usá-lo no lugar da foto com fundo.
+      if (!recorteAntes && (await temRecorte())) {
+        await importarFotosPadrao(v.id, pasta);
+        post({
+          type: "soul:photos",
+          photos: await carregarFotos(v.id, ["main"]),
+          ajustes: lerAjustes(atual.current.ajustes).ajustes,
+        });
+      }
+      setAviso(resumoDoCarrossel(pecas));
+    } catch (e) {
+      post({ type: "soul:vitrine-error", message: textoDoErro(e) });
+      throw e;
     } finally {
       post({ type: "soul:vitrine-cropping", active: false });
     }
@@ -119,7 +145,7 @@ export function Creatives({
           await salvarFoto(v.id, data.slot, data.file);
           break;
         case "soul:vitrine-crop":
-          await vitrine();
+          await vitrine({ numero: data.numero, refazer: data.refazer });
           break;
         case "soul:vitrine-photo": {
           if (

@@ -33,6 +33,7 @@ export const METODOS_DO_MOTOR_PELA_INTERFACE = [
   "ocr_equipamentos",
   "remover_fundo",
   "aquecer_recorte",
+  "estudio_carrossel",
   "gerar_doc_md",
   "cnw_buscar",
   "cnw_ficha",
@@ -104,6 +105,16 @@ function parametrosDoMotor(
       modelo: opcional(modeloDeRecorte),
     },
     fotos_organizar: { pasta },
+    estudio_carrossel: {
+      pasta,
+      numero: (v, campo) => {
+        const n = inteiro(v, campo);
+        if (![1, 2, 4].includes(n))
+          throw new Error(`Argumento inválido: "${campo}" deve ser 1, 2 ou 4.`);
+        return n;
+      },
+      refazer: opcional(booleano),
+    },
     cnw_buscar: nomeDaBusca,
     ficha_web_buscar: nomeDaBusca,
     cnw_ficha: {

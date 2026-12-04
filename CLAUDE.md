@@ -54,6 +54,8 @@ Caminhos relativos a `apps/desktop/src/`.
 | DES.md e blocos de anúncio | `lib/description-generator.ts`, `shared/des-md.ts`, `shared/publication.ts`, fixture `apps/desktop/tests/fixtures/DES.md` |
 | Produção (fotos, recorte, vídeo) | `pages/vehicle/production/*`, `lib/production-status.ts`, `lib/vehicle-files.ts`, `main/studio/files.ts`, `main/studio/models.ts`; engine `media/*`, `video/*` |
 | Editor de criativos | `pages/vehicle/creatives/Creatives.tsx`; `renderer/public/creative-editor/` (`layout4.*`, `layout6.*`, `shadow.js`, `original-floor.js`, `workbench.*`, `app-bridge.js`, `flow-bridge.js`) |
+| Estúdio do Carrossel (peças `FOTOS/ESTUDIO/<n>.png`) | engine `studio/*` (`pipeline.py` orquestra; um motor por arquivo; bancada `python -m studio.cli`), método `estudio_carrossel`; `lib/production-status.ts` (`gerarEstudio`), `lib/vehicle-files.ts` (`carregarFotosVitrine`) |
+| Carrossel (Layout 06, 1080 × 1440) | `creative-editor/layout6.{js,css}`, prévia `npm run carousel:preview -w apps/desktop`; skill `/carrossel` (especificação da peça de referência) |
 | Pronto para anunciar / pausa | `shared/ad-readiness.ts`, `pages/vehicle/ready-to-advertise/*`, `pages/inventory/AdPauseAlerts.tsx`, `shared/ad-ai-prompt.ts` |
 | Relatórios Meta Ads (XLSX) | `pages/vehicle/publication/AdsReports.tsx`, `lib/ads-reports.ts`, `lib/xlsx.ts` |
 | Google Drive (download ao abrir e envio) | `main/drive/{sync,scan,copy,migrate}.ts`, `shared/drive-sync-plan.ts`, `shared/drive-state.ts`, `renderer/src/app/DriveSyncDialog.tsx`, `pages/settings/DriveSettings.tsx` |

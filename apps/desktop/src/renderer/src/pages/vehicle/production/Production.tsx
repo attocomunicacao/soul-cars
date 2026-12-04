@@ -1,17 +1,20 @@
 /**
- * Aba Produção: painel de fotos (ordenar, renomear, recortar fundo), Editor Mágico de
- * vídeo e versão leve para anúncio.
+ * Aba Produção: painel de fotos (ordenar, renomear), preparo das peças do Carrossel no
+ * estúdio e Editor Mágico de vídeo (um único arquivo para Instagram, Meta, YouTube e Mercado Livre).
  */
 import { textoDoErro } from "../../../app/components";
 import { useEffect, useState } from "react";
 import { invoke } from "../../../lib/desktop-bridge";
 import { aquecerRecorte } from "../../../lib/engine-client";
-import { localizarFotosVitrine } from "../../../lib/vehicle-files";
+import {
+  FOTOS_VITRINE,
+  prepararCarrossel,
+  resumoDoCarrossel,
+} from "../../../lib/vehicle-files";
 import {
   statusProducao,
   renomearFotos,
   organizarFotos,
-  recortarArquivo,
   type StatusProducao,
 } from "../../../lib/production-status";
 
@@ -104,14 +107,30 @@ export function Production({
   async function verificar() {
     if (pasta) setStatus(await statusProducao(pasta));
   }
-  async function tarefa(fn: () => Promise<unknown>, mensagem = "Concluído.") {
+  const pecasProntas = new Set(
+    (status?.estudio ?? []).map((n) => n.toLowerCase()),
+  );
+  const faltamPecas = FOTOS_VITRINE.filter(
+    (n) => !pecasProntas.has(`${n}.png`),
+  );
+  /** Roda uma operação travando a tela; `mensagem` pode ser montada a partir do resultado. */
+  async function tarefa(
+    fn: () => Promise<unknown>,
+    mensagem: string | ((resultado: unknown) => string) = "Concluído.",
+  ) {
     setOcupado(true);
     onBusy(true);
     setAviso("");
     try {
       const resultado = await fn();
       await verificar();
-      setAviso(resultado === false ? "Seleção cancelada." : mensagem);
+      setAviso(
+        resultado === false
+          ? "Seleção cancelada."
+          : typeof mensagem === "function"
+            ? mensagem(resultado)
+            : mensagem,
+      );
     } catch (e) {
       setAviso(textoDoErro(e));
     } finally {
@@ -119,24 +138,12 @@ export function Production({
       onBusy(false);
     }
   }
-  /** Recorta as imagens 1, 2 e 4 (carrossel), uma de cada vez, mostrando o andamento. */
-  async function recortarCarrossel() {
+  /** Prepara as peças do Carrossel (fotos 1, 2 e 4) no estúdio do motor: recorte, nivelamento,
+   *  perspectiva e cenário, uma de cada vez, mostrando o andamento. */
+  async function prepararPecasDoCarrossel() {
     if (!pasta) throw new Error("Vincule a pasta do veículo.");
-    const { fotos, pastaFotos } = await localizarFotosVitrine(pasta);
-    const faltam = fotos.filter((f) => !f.origem).map((f) => f.numero);
-    if (faltam.length)
-      throw new Error(
-        `Faltam as imagens ${faltam.join(" e ")}. Renomeie as fotos pela ordem do painel (1, 2, 3…) e tente de novo.`,
-      );
-    for (const [i, foto] of fotos.entries()) {
-      setAviso(
-        `Recortando a imagem ${foto.numero} (${i + 1} de ${fotos.length})…`,
-      );
-      await recortarArquivo(
-        foto.origem!,
-        `${pastaFotos}\\${foto.numero}_sem_fundo.png`,
-      );
-    }
+    const pecas = await prepararCarrossel(pasta, setAviso);
+    return resumoDoCarrossel(pecas);
   }
   function mover(nome: string, destino: number) {
     setFotos((atuais) => {
@@ -172,6 +179,13 @@ export function Production({
             ? `✓ ${status.fotos.length} imagem(ns) encontrada(s)`
             : "○ Coloque as fotos na pasta FOTOS do veículo"}
         </p>
+        {status && pasta && (
+          <p>
+            {faltamPecas.length
+              ? `○ Carrossel: ${3 - faltamPecas.length} de 3 peças no estúdio — falta preparar ${faltamPecas.length === 1 ? "a foto" : "as fotos"} ${faltamPecas.join(", ")}`
+              : "✓ Carrossel: 3 de 3 peças no estúdio"}
+          </p>
+        )}
         {!!status?.conflitos?.length && (
           <p className="notice" role="status">
             O Drive criou cópia(s) de conflito: {status.conflitos.join(", ")}.
@@ -268,12 +282,10 @@ export function Production({
           </button>
           <button
             disabled={ocupado || !pasta}
-            title="Recorta o fundo das imagens 1, 2 e 4 (as do carrossel)"
-            onClick={() =>
-              tarefa(recortarCarrossel, "Imagens 1, 2 e 4 recortadas.")
-            }
+            title="Recorta, nivela, corrige a perspectiva e monta o estúdio das fotos 1, 2 e 4 (cerca de 1 minuto por foto nova)"
+            onClick={() => tarefa(prepararPecasDoCarrossel, (r) => String(r))}
           >
-            Recortar imagens 1, 2 e 4
+            Preparar Carrossel (fotos 1, 2 e 4)
           </button>
         </div>
       </fieldset>
@@ -286,10 +298,8 @@ export function Production({
         </p>
         <p>
           {status?.video_final
-            ? status.video_leve
-              ? "✓ Vídeo editado disponível na pasta do veículo e versão para anúncio em ANUNCIO"
-              : "✓ Vídeo editado disponível na pasta do veículo"
-            : "O Editor Mágico gera o vídeo com tarjas, legendas e trilha, e também a versão para anúncio (Meta e Mercado Livre)."}
+            ? "✓ Vídeo editado disponível na pasta do veículo"
+            : "O Editor Mágico gera o vídeo com tarjas, legendas e trilha, num arquivo só para Instagram, Meta Ads, YouTube e Mercado Livre."}
         </p>
         <div className="actions">
           <button
@@ -323,9 +333,9 @@ export function Production({
         </div>
         {status?.video_final_bytes != null && (
           <p>
-            Final: {mb(status.video_final_bytes)}
-            {status.video_leve_bytes != null &&
-              ` · Anúncio (Meta e Mercado Livre): ${mb(status.video_leve_bytes)}`}
+            Vídeo editado: {mb(status.video_final_bytes)}
+            {status.video_final_bytes > 280_000_000 &&
+              " · acima do limite de 280 MB do Mercado Livre"}
           </p>
         )}
       </fieldset>

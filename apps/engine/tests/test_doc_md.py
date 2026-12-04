@@ -10,9 +10,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from documents import crlv  # noqa: E402
 import main  # noqa: E402
 
+
 # Os CRLVs digitalizados não têm texto: a leitura passa pelo OCR, como no app.
 def ler(dados: bytes, incluir_texto: bool = False) -> dict:
     return main._ler_com_ocr_se_preciso(dados, None, incluir_texto=incluir_texto)
+
 
 ESTOQUE = Path(os.environ.get("SOUL_ESTOQUE", r"tests/fixtures/estoque-opcional"))
 
@@ -47,13 +49,11 @@ class TestDocMd(unittest.TestCase):
                 titulos = lambda t: re.findall(r"^## (.*)$", t, re.M)  # noqa: E731
                 self.assertEqual(titulos(cabecalho(gerado)), titulos(antigo))
                 separador = "\n## "
-                for bloco_novo, bloco_antigo in zip(
-                    cabecalho(gerado).split(separador), antigo.split(separador)
-                ):
+                for bloco_novo, bloco_antigo in zip(cabecalho(gerado).split(separador), antigo.split(separador)):
                     # Ano impossível no DOC.md antigo (ex.: "0805") era lixo do OCR: não serve de referência.
-                    ano_invalido = bloco_antigo.startswith(("EXERCÍCIO", "ANO FABRICAÇÃO", "ANO MODELO")) and not re.search(
-                        r"\n(19|20)\d{2}\s*$", bloco_antigo
-                    )
+                    ano_invalido = bloco_antigo.startswith(
+                        ("EXERCÍCIO", "ANO FABRICAÇÃO", "ANO MODELO")
+                    ) and not re.search(r"\n(19|20)\d{2}\s*$", bloco_antigo)
                     if "NÃO IDENTIFICADO" not in bloco_antigo and not ano_invalido:
                         self.assertEqual(bloco_novo, bloco_antigo)
 

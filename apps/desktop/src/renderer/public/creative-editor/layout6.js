@@ -1,13 +1,19 @@
 'use strict';
-/* Layout 06 · Carrossel — 1080 × 1350.
+/* Layout 06 · Carrossel — 1080 × 1440 (3:4); especificação na skill /carrossel.
    Reprodução da peça de referência da Soul Cars: friso preto com quatro filetes
    dourados, modelo em cobre metálico com o ano em preto ao lado, três trapézios
-   técnicos (preço · combustível · câmbio), foto frontal em estúdio e rodapé
-   geométrico com contatos e logotipo. */
+   técnicos (preço · combustível · câmbio), foto do carro em estúdio e rodapé
+   geométrico com contatos e logotipo.
+   A faixa da foto vem pronta do motor (FOTOS/ESTUDIO/<n>.png: carro revisado, nivelado,
+   em estúdio branco, com sombra e profundidade). Um PNG sem fundo escolhido à mão
+   continua aceito: fica centralizado sobre o estúdio do CSS, com a sombra de chão. */
 window.Layout6 = (() => {
   const LARGURA = 1080;
-  const ALTURA = 1350;
-  const ALTURA_FOTO = 619;
+  const TEXTO_DO_BOTAO = 'Gerar fotos 1, 2 e 4 no estúdio';
+  // Dentro do app há motor: o Carrossel sai sempre das peças do estúdio.
+  const NO_APP = new URLSearchParams(location.search).has('app');
+  const ALTURA = 1440;
+  const ALTURA_FOTO = 598;
 
   const icone = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const WHATSAPP = icone(
@@ -30,30 +36,33 @@ window.Layout6 = (() => {
   root.setAttribute('aria-labelledby', 'tab-layout6');
   root.innerHTML = `
     <div class="v-head">
-      <h2 class="v-model v-fit" data-max="215" data-min="88"><span class="v-it"></span></h2>
-      <p class="v-year v-fit" data-max="215" data-min="88"><span class="v-it"></span></p>
-      <p class="v-version v-fit" data-max="62" data-min="26"><span class="v-it"></span></p>
+      <div class="v-title" data-max="230" data-min="90" data-limite="960">
+        <h2 class="v-model"><span class="v-it"></span></h2>
+        <p class="v-year"><span class="v-it"></span></p>
+      </div>
+      <p class="v-version v-fit" data-max="58" data-min="26"><span class="v-it"></span></p>
       <div class="v-extra"><i class="v-dot"></i><b><span class="v-it"></span></b></div>
     </div>
     <div class="v-top">
-      <i class="v-stripe" style="left:600px"></i><i class="v-stripe" style="left:624px"></i>
-      <i class="v-stripe" style="left:648px"></i><i class="v-stripe" style="left:672px"></i>
+      <i class="v-stripe" style="left:650px"></i><i class="v-stripe" style="left:676px"></i>
+      <i class="v-stripe" style="left:702px"></i><i class="v-stripe" style="left:728px"></i>
     </div>
     <div class="v-cards">
       <div class="v-card v-card-price"></div>
       <div class="v-card v-card-fuel"></div>
       <div class="v-card v-card-gear"></div>
       <p class="v-label v-price-label">VALOR À VISTA</p>
-      <i class="v-price-rule"></i>
-      <p class="v-value v-price v-fit" data-max="76" data-min="36"><span class="v-it"></span></p>
+      <i class="v-rule v-price-rule"></i>
+      <p class="v-value v-price v-fit" data-max="80" data-min="36"><span class="v-it"></span></p>
       <p class="v-label v-fuel-label">COMBUSTÍVEL</p>
-      <p class="v-value v-fuel v-fit" data-max="98" data-min="34"><span class="v-it"></span></p>
+      <i class="v-rule v-fuel-rule"></i>
+      <p class="v-value v-fuel v-fit" data-max="92" data-min="34"><span class="v-it"></span></p>
       <p class="v-label v-gear-label">CÂMBIO</p>
-      <i class="v-gear-rule"></i>
-      <p class="v-value v-gear v-fit" data-max="76" data-min="28"><span class="v-it"></span></p>
+      <i class="v-rule v-gear-rule"></i>
+      <p class="v-value v-gear v-fit" data-max="82" data-min="28"><span class="v-it"></span></p>
     </div>
     <div class="v-photo">
-      <img class="v-original-floor v-layer" alt="" hidden><img class="v-shadow v-layer" alt="" hidden>
+      <img class="v-estudio" alt="" hidden><img class="v-shadow v-layer" alt="" hidden>
       <div class="v-car"><img data-mirror="image-main" alt="" hidden></div>
     </div>
     <div class="v-foot">
@@ -74,7 +83,7 @@ window.Layout6 = (() => {
   extras.className = 'v-inputs';
   extras.innerHTML =
     '<legend><span>02</span> Carrossel</legend>' +
-    '<p class="field-hint">Três peças em 1080 × 1350, com as fotos 1, 2 e 4 em PNG sem fundo. A sombra e o piso acompanham cada carro.</p>' +
+    '<p class="field-hint">Três peças em 1080 × 1440, com as fotos 1, 2 e 4 da pasta levadas ao estúdio branco.</p>' +
     '<label>Diferencial <span class="muted">(opcional, só o que for verdadeiro)</span>' +
     '<input name="v-diferencial" data-ajuste placeholder="COM TETO SOLAR" autocomplete="off"></label>' +
     '<label>WhatsApp<input name="v-telefone" data-ajuste value="11 96595-2083" autocomplete="off"></label>' +
@@ -82,8 +91,8 @@ window.Layout6 = (() => {
     '<label>Instagram<input name="v-instagram" data-ajuste value="@soulcarsveiculos" autocomplete="off"></label>' +
     '<label>Site<input name="v-site" data-ajuste value="soulcars.com.br" autocomplete="off"></label>' +
     '</div>' +
-    '<details class="v-studio-controls"><summary>Sombra e piso</summary>' +
-    '<p class="field-hint">Cada peça usa o piso real da foto original de mesma numeração (1, 2 e 4). Sem a foto original, aplica só a sombra de chão.</p>' +
+    '<details class="v-studio-controls"><summary>Sombra do PNG escolhido à mão</summary>' +
+    '<p class="field-hint">Só para PNG carregado à mão. A peça gerada no estúdio já vem com sombra e profundidade.</p>' +
     '<label>Sombra no piso<input name="v-sombra" data-ajuste type="range" min="0" max="100" value="68" aria-label="Sombra no piso da Carrossel"></label>' +
     '<label>Suavidade da sombra<input name="v-suavidade" data-ajuste type="range" min="0" max="100" value="55" aria-label="Suavidade da sombra da Carrossel"></label>' +
     '</details>';
@@ -91,25 +100,41 @@ window.Layout6 = (() => {
   extras.addEventListener('input', sync);
   extras.addEventListener('change', sync);
 
-  const slides = [1, 2, 4].map((numero) => ({ numero, image: null, version: 0 }));
+  // estudio: faixa pronta do motor; image: PNG sem fundo (escolhido à mão ou da pasta).
+  const slides = [1, 2, 4].map((numero) => ({ numero, image: null, estudio: null, avisos: [], version: 0 }));
   const slideJobs = new Map();
   let slideIndex = 0;
   const carousel = document.createElement('div');
   carousel.className = 'v-carousel-controls';
   carousel.innerHTML = '<p class="field-hint">Carrossel com 3 peças · fotos 1, 2 e 4. Cada peça mantém os dados e o estúdio, trocando a foto do veículo.</p>' +
     '<div class="v-carousel-grid">' + slides.map((slide, index) =>
-      `<div class="v-carousel-card"><button type="button" data-v-slide="${index}" aria-pressed="${index === 0}"><img alt="Foto ${slide.numero} do carrossel" hidden><span>Peça ${index + 1} · foto ${slide.numero}</span></button><label>Escolher PNG<input type="file" accept="image/png" data-v-upload="${index}" aria-label="PNG da foto ${slide.numero} da Carrossel"></label><label>Foto original para piso<input type="file" accept="image/jpeg,image/png,image/webp" data-v-original="${index}" aria-label="Foto original ${slide.numero} da Carrossel"></label></div>`
+      `<div class="v-carousel-card"><button type="button" data-v-slide="${index}" aria-pressed="${index === 0}"><img alt="Foto ${slide.numero} do carrossel" hidden><span>Peça ${index + 1} · foto ${slide.numero}</span></button><button type="button" class="v-refazer" data-v-refazer="${index}" hidden title="Gera de novo esta peça no estúdio (recorte, nivelamento e perspectiva)">Refazer no estúdio</button><label>Escolher PNG<input type="file" accept="image/png" data-v-upload="${index}" aria-label="PNG da foto ${slide.numero} da Carrossel"></label></div>`
     ).join('') + '</div>' +
     '<label>Peça em edição<select name="v-slide" data-ajuste>' + slides.map((slide, index) => `<option value="${index}">Peça ${index + 1} · foto ${slide.numero}</option>`).join('') + '</select></label>' +
-    '<button type="button" class="v-crop-carousel">Recortar fotos 1, 2 e 4 da pasta</button>' +
-    '<p class="field-hint v-carousel-status" aria-live="polite">Carregue os três PNGs para exportar o carrossel.</p>';
+    '<button type="button" class="v-crop-carousel">' + TEXTO_DO_BOTAO + '</button>' +
+    '<p class="field-hint v-carousel-status" aria-live="polite">' + (NO_APP ? 'As peças que faltarem no estúdio são geradas ao clicar em Baixar.' : 'Escolha os PNGs sem fundo das fotos 1, 2 e 4.') + '</p>' +
+    '<ul class="v-carousel-avisos" hidden></ul>';
   extras.insertBefore(carousel, extras.querySelector('.v-studio-controls'));
-  carousel.querySelectorAll('.v-carousel-card').forEach((card, index) => {
-    const label = document.createElement('label');
-    label.hidden = true;
-    label.innerHTML = `<input type="hidden" name="v-apoios-${index}" data-ajuste value="">`;
-    card.append(label);
-  });
+  const statusEl = carousel.querySelector('.v-carousel-status');
+  const avisosEl = carousel.querySelector('.v-carousel-avisos');
+  /** Quantas peças estão prontas e o que o motor avisou de cada foto (vista diferente da
+   *  esperada, recorte que continuou suspeito). */
+  function mostrarSituacao() {
+    // No app só conta a peça do estúdio (nivelada); fora dele, o PNG à mão também vale.
+    const prontas = slides.filter((s) => s.estudio || (!NO_APP && s.image)).length;
+    statusEl.textContent = prontas === 3
+      ? 'As 3 peças estão prontas. Baixar gera as três.'
+      : NO_APP
+        ? `${prontas} de 3 peças no estúdio. Baixar gera as que faltam (cerca de 1 minuto por foto).`
+        : `${prontas} de 3 fotos prontas.`;
+    const itens = slides.flatMap((s) => [
+      ...(s.bloqueia ? [`Foto ${s.numero}: o recorte continuou suspeito. Confira a peça antes de publicar.`] : []),
+      ...s.avisos.map((a) => `Foto ${s.numero}: ${a}`),
+      ...(NO_APP && s.image && !s.estudio ? [`Foto ${s.numero}: ainda sem o estúdio (nivelamento e perspectiva). Baixar gera a peça.`] : [])
+    ]);
+    avisosEl.replaceChildren(...itens.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+    avisosEl.hidden = !itens.length;
+  }
   const slideSelect = carousel.querySelector('[name="v-slide"]');
   const previewNav = document.createElement('nav');
   previewNav.className = 'v-preview-nav';
@@ -147,22 +172,44 @@ window.Layout6 = (() => {
       if (!hasTransparency(image) || !caixaOpaca(image)) throw Error('A foto do carrossel precisa ter o carro recortado e fundo transparente.');
       if (version !== slide.version) return;
       slide.image = image;
+      // PNG escolhido agora substitui a peça do estúdio, que foi feita com o recorte anterior.
       if (!restoring) {
-        slide.original = null;
-        extras.querySelector(`[name="v-apoios-${index}"]`).value = '';
+        slide.estudio = null;
+        slide.avisos = [];
+        slide.bloqueia = false;
       }
-      const thumb = carousel.querySelector(`[data-v-slide="${index}"] img`);
-      thumb.src = image.src;
-      thumb.hidden = false;
-      carousel.querySelector('.v-carousel-status').textContent = `${slides.filter((s) => s.image).length} de 3 fotos prontas. Exportar Carrossel gera as três peças.`;
+      if (!slide.estudio) miniatura(index, image.src);
+      mostrarSituacao();
       if (!restoring && window.SOUL_APP) window.parent.postMessage({ type: 'soul:vitrine-photo', numero: slide.numero, file }, location.origin);
       sync();
     })().catch((error) => {
-      carousel.querySelector('.v-carousel-status').textContent = error.message;
+      statusEl.textContent = error.message;
       throw error;
     }).finally(() => { if (version === slide.version) slideJobs.delete(index); });
     slideJobs.set(index, job);
     return job;
+  }
+  function miniatura(index, src) {
+    const thumb = carousel.querySelector(`[data-v-slide="${index}"] img`);
+    thumb.src = src;
+    thumb.hidden = false;
+  }
+  /** Peça pronta do estúdio: imagem opaca na proporção da faixa (1080 × 598). */
+  async function loadEstudio(index, file, avisos = [], bloqueia = false) {
+    const slide = slides[index];
+    if (!slide || !file) return;
+    if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 40 * 1024 * 1024) throw Error('Peça do estúdio inválida.');
+    const image = new Image();
+    image.src = await readFile(file);
+    await image.decode();
+    if (Math.abs(image.naturalWidth / image.naturalHeight - LARGURA / ALTURA_FOTO) > 0.02) throw Error(`A peça do estúdio da foto ${slide.numero} não tem a proporção da faixa.`);
+    slide.version++;
+    slide.estudio = image;
+    slide.avisos = avisos;
+    slide.bloqueia = bloqueia;
+    miniatura(index, image.src);
+    mostrarSituacao();
+    sync();
   }
   carousel.querySelectorAll('[data-v-upload]').forEach((input) => input.addEventListener('change', () => {
     const file = input.files?.[0];
@@ -170,37 +217,53 @@ window.Layout6 = (() => {
     loadSlide(Number(input.dataset.vUpload), file).catch(() => {});
   }));
   const cropButton = carousel.querySelector('.v-crop-carousel');
-  cropButton.hidden = !new URLSearchParams(location.search).has('app');
-  cropButton.addEventListener('click', () => {
+  cropButton.hidden = !NO_APP;
+  const refazerButtons = [...carousel.querySelectorAll('[data-v-refazer]')];
+  refazerButtons.forEach((button) => { button.hidden = !NO_APP; });
+  // Pedido em andamento ao app: resolve quando as peças chegam, rejeita se o motor falhar.
+  let espera = null;
+  /** Pede ao app as peças do estúdio (todas, ou só `numero` com `refazer`). A promessa termina
+   *  quando as peças novas estiverem carregadas; `aoAndar` recebe o andamento em texto. */
+  function gerarNoEstudio(pedido = {}, aoAndar = null) {
+    if (espera) {
+      if (aoAndar) espera.aoAndar = aoAndar;
+      return espera.promise;
+    }
+    let resolve, reject;
+    const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+    espera = { promise, resolve, reject, aoAndar };
+    statusEl.textContent = 'Preparando o estúdio…';
     cropButton.disabled = true;
-    window.parent.postMessage({ type: 'soul:vitrine-crop' }, location.origin);
-  });
-  async function loadOriginal(index, file) {
-    if (!file || !slides[index]) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 30 * 1024 * 1024) throw Error('Use uma foto original JPG, PNG ou WebP de até 30 MB.');
-    const image = new Image();
-    image.src = await readFile(file);
-    await image.decode();
-    if (image.naturalWidth * image.naturalHeight > 50000000) throw Error('A foto excede 50 megapixels.');
-    slides[index].original = image;
-    studioKey = '';
-    sync();
+    refazerButtons.forEach((b) => { b.disabled = true; });
+    window.parent.postMessage({ type: 'soul:vitrine-crop', ...pedido }, location.origin);
+    return promise;
   }
-  carousel.querySelectorAll('[data-v-original]').forEach((input) => input.addEventListener('change', () => {
-    const job = loadOriginal(Number(input.dataset.vOriginal), input.files?.[0]).catch((error) => { carousel.querySelector('.v-carousel-status').textContent = error.message; });
-    slideJobs.set(`original-${input.dataset.vOriginal}`, job);
-    input.value = '';
+  cropButton.addEventListener('click', () => { gerarNoEstudio().catch(() => {}); });
+  refazerButtons.forEach((button) => button.addEventListener('click', () => {
+    const slide = slides[Number(button.dataset.vRefazer)];
+    if (slide) gerarNoEstudio({ numero: slide.numero, refazer: true }).catch(() => {});
   }));
+  /** Peças (números das fotos) que ainda não têm a versão do estúdio carregada. */
+  function faltamNoEstudio() {
+    return slides.filter((s) => !s.estudio).map((s) => s.numero);
+  }
   async function loadPhotos(photos) {
-    await Promise.allSettled(photos.map(async ({ numero, file, original }) => {
+    // Fica em slideJobs até todas as peças decodificarem: a exportação (ready) espera.
+    const job = Promise.allSettled(photos.map(async ({ numero, file, estudio, avisos, bloqueia }) => {
       const index = slides.findIndex((s) => s.numero === numero);
-      await loadSlide(index, file, true);
-      await loadOriginal(index, original);
-    }));
+      if (index < 0) return;
+      if (file) await loadSlide(index, file, true);
+      if (estudio) await loadEstudio(index, estudio, avisos || [], Boolean(bloqueia));
+    }).map((p) => p.catch((error) => { statusEl.textContent = error.message; throw error; })));
+    slideJobs.set('fotos', job);
+    await job;
+    if (slideJobs.get('fotos') === job) slideJobs.delete('fotos');
     sync();
   }
   function validateCarousel() {
-    if (slides.some((s) => !s.image)) throw Error('Carrossel: carregue os recortes das fotos 1, 2 e 4 para exportar as três peças.');
+    // No app a peça sempre sai do estúdio (nivelada); o PNG cru à mão só vale fora do app.
+    const faltam = NO_APP ? faltamNoEstudio() : slides.filter((s) => !s.estudio && !s.image).map((s) => s.numero);
+    if (faltam.length) throw Error(`Carrossel: falta gerar no estúdio ${faltam.length === 1 ? 'a foto' : 'as fotos'} ${faltam.join(', ')}.`);
   }
 
   // A caixa opaca só pode ser medida com a foto decodificada.
@@ -309,8 +372,9 @@ window.Layout6 = (() => {
     return caixa;
   }
 
-  /** Encaixa o recorte na faixa: largura de ~65%, apoiado no piso, com a sombra
-   *  de contato exatamente sob os pneus. */
+  /** Encaixa o PNG escolhido à mão na faixa: até 860 px de largura e 540 px de altura (a
+   *  caixa .v-car), apoiado no piso com 40 px de respiro, centralizado pela caixa do carro e
+   *  com a sombra de contato sob os pneus. A peça do estúdio não passa por aqui. */
   function enquadrar(hero) {
     const alvo = hero.parentElement; // .v-car
     const caixa = hero.naturalWidth ? caixaOpaca(hero) : null;
@@ -318,14 +382,15 @@ window.Layout6 = (() => {
       hero.style.cssText = '';
       return null;
     }
-    const LARGURA_ALVO = 860;
-    const ALTURA_ALVO = 579;
+    const LARGURA_ALVO = alvo.offsetWidth;
+    const ALTURA_ALVO = alvo.offsetHeight;
     const k = Math.min(LARGURA_ALVO / caixa.largura, ALTURA_ALVO / caixa.altura);
+    const centro = caixa.x + caixa.largura / 2;
     Object.assign(hero.style, {
       width: `${hero.naturalWidth * k}px`,
       height: `${hero.naturalHeight * k}px`,
       objectFit: 'fill',
-      left: `${(alvo.offsetWidth - caixa.largura * k) / 2 - caixa.x * k}px`,
+      left: `${alvo.offsetWidth / 2 - centro * k}px`,
       top: `${alvo.offsetHeight - (caixa.y + caixa.altura) * k}px`
     });
     return {
@@ -338,15 +403,11 @@ window.Layout6 = (() => {
     };
   }
 
-  // Mesma lógica do Tráfego pago: o recorte (PNG) fica sobre o piso real da foto
-  // original da mesma numeração, recortado por uma máscara elíptica suave. Sem a
-  // foto original, só a sombra de chão do CarGrounding. Nada de brilho ou contorno.
+  // PNG escolhido à mão: só a sombra de chão do CarGrounding, sem brilho nem contorno.
   let studioKey = '';
   function studioLayers(hero, geometry) {
     const shadowImg = root.querySelector('.v-shadow');
-    const originalFloor = root.querySelector('.v-original-floor');
     if (!geometry) {
-      originalFloor.hidden = true;
       shadowImg.hidden = true;
       studioKey = '';
       return;
@@ -355,10 +416,9 @@ window.Layout6 = (() => {
     const [strength, softness] = ['v-sombra', 'v-suavidade'].map((name) => Number(value(name)) / 100);
     const usesMain = hero.src === document.querySelector('#image-main').src;
     const grounding = usesMain ? window.CarGrounding?.snapshot?.() : null;
-    const original = slides[slideIndex].original ?? (usesMain ? window.OriginalFloor?.source : null);
-    const key = JSON.stringify([hero.src, original?.src, geometry, scale, strength, softness, grounding?.points]);
+    const key = JSON.stringify([hero.src, geometry, scale, strength, softness, grounding?.points]);
     if (studioKey === key) return;
-    const { x, y, width, height, bounds, scale: k } = geometry;
+    const { x, y, bounds, scale: k } = geometry;
     const carWidth = bounds.largura * k;
     const base = y + (bounds.y + bounds.altura) * k;
     const center = x + (bounds.x + bounds.largura / 2) * k;
@@ -386,44 +446,8 @@ window.Layout6 = (() => {
       ctx.scale(scale, scale);
       return { c, ctx };
     };
-    originalFloor.hidden = !original;
-    shadowImg.hidden = Boolean(original) || strength <= 0;
-    if (original) {
-      // Foto e PNG conservam as coordenadas originais, por isso os pneus coincidem.
-      const { c: realCanvas, ctx: real } = canvas();
-      real.drawImage(original, x, y, width, height);
-      const { c: maskCanvas, ctx: mask } = canvas();
-      mask.translate(center, base - carWidth * 0.08);
-      mask.scale(carWidth * 0.63, carWidth * 0.20);
-      const fade = mask.createRadialGradient(0, 0, 0, 0, 0, 1);
-      fade.addColorStop(0, '#fff');
-      fade.addColorStop(0.35, '#fff');
-      fade.addColorStop(1, 'rgba(255,255,255,0)');
-      mask.fillStyle = fade;
-      mask.fillRect(-1, -1, 2, 2);
-      real.globalCompositeOperation = 'destination-in';
-      real.drawImage(maskCanvas, 0, 0, LARGURA, ALTURA_FOTO);
-      // Suaviza também as bordas do arquivo, quando o piso chega até a moldura.
-      const edges = real.createLinearGradient(x, 0, x + width, 0);
-      edges.addColorStop(0, 'rgba(0,0,0,0)');
-      edges.addColorStop(0.08, '#000');
-      edges.addColorStop(0.92, '#000');
-      edges.addColorStop(1, 'rgba(0,0,0,0)');
-      real.fillStyle = edges;
-      real.fillRect(0, 0, LARGURA, ALTURA_FOTO);
-      // O mesmo vale para o alto e o pé da foto: sem isso o piso real termina numa linha
-      // reta e deixa uma faixa branca entre a foto e o rodapé.
-      const margem = Math.min(80, height * 0.2);
-      const bordas = real.createLinearGradient(0, y, 0, y + height);
-      // Só suaviza as bordas que ficam dentro da faixa; as que passam da moldura já são cortadas por ela.
-      bordas.addColorStop(0, y > 0 ? 'rgba(0,0,0,0)' : '#000');
-      bordas.addColorStop(y > 0 ? margem / height : 0, '#000');
-      bordas.addColorStop(y + height < ALTURA_FOTO ? 1 - margem / height : 1, '#000');
-      bordas.addColorStop(1, y + height < ALTURA_FOTO ? 'rgba(0,0,0,0)' : '#000');
-      real.fillStyle = bordas;
-      real.fillRect(0, 0, LARGURA, ALTURA_FOTO);
-      originalFloor.src = realCanvas.toDataURL('image/png');
-    } else if (strength > 0) {
+    shadowImg.hidden = strength <= 0;
+    if (strength > 0) {
       const { c: shadowCanvas, ctx: shadow } = canvas();
       window.CarGrounding.paintFloorShadow(shadow, {
         points,
@@ -446,6 +470,17 @@ window.Layout6 = (() => {
     studioFrame = requestAnimationFrame(sync);
   });
 
+  /** Versão + câmbio sem repetir o câmbio: tira as siglas (AT, MT, AUT) quando o câmbio
+   *  vai por extenso e não repete a palavra se a versão já a traz. */
+  function versaoSemRepetir(versao, cambio) {
+    const v = versao.toUpperCase().trim();
+    const c = cambio.toUpperCase().trim();
+    if (!c) return v;
+    const normal = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const limpa = v.split(/\s+/).filter((t) => t && !/^(AT|MT|AUT\.?)$/.test(t)).join(' ');
+    return normal(limpa).includes(normal(c)) ? limpa : `${limpa} ${c}`.trim();
+  }
+
   const texto = (seletor, valor) => {
     const el = root.querySelector(seletor);
     (el.querySelector('.v-it') ?? el).textContent = valor;
@@ -459,13 +494,18 @@ window.Layout6 = (() => {
       root.hidden = false;
     }
 
-    // Foto: o recorte transparente ganha estúdio e sombra sintéticos; a foto com
-    // fundo próprio preenche a faixa, sem cenário inventado por cima.
-    const principal = slides[slideIndex].image ?? (slideIndex === 0 ? document.querySelector('#image-main') : null);
-    const comFundo = !slides[slideIndex].image && slideIndex === 0 ? window.OriginalFloor?.source : null;
+    // Foto: a peça do estúdio ocupa a faixa inteira. Sem ela, o recorte transparente ganha
+    // o estúdio do CSS e a sombra de chão; a foto com fundo próprio preenche a faixa.
+    const estudio = slides[slideIndex].estudio;
+    const estudioImg = root.querySelector('.v-estudio');
+    estudioImg.hidden = !estudio;
+    if (estudio && estudioImg.src !== estudio.src) estudioImg.src = estudio.src;
+    const principal = estudio ? null : slides[slideIndex].image ?? (slideIndex === 0 ? document.querySelector('#image-main') : null);
+    const comFundo = !estudio && !slides[slideIndex].image && slideIndex === 0 ? window.OriginalFloor?.source : null;
     const recortada = principal && (slides[slideIndex].image || principal.classList.contains('transparent')) && principal.getAttribute('src');
     const foto = root.querySelector('.v-photo');
     const hero = root.querySelector('.v-car img');
+    foto.classList.toggle('v-pronta', Boolean(estudio));
     foto.classList.toggle('v-real', !recortada && Boolean(comFundo));
     if (!recortada && comFundo) {
       hero.removeAttribute('data-mirror');
@@ -491,7 +531,7 @@ window.Layout6 = (() => {
     const ano = value('ano').replace(/^ANO\s*/i, '');
     texto('.v-model', window.Layouts?.model?.() || titulo);
     texto('.v-year', ano);
-    texto('.v-version', `${value('subtitulo')} ${value('terceiro-titulo')}`.trim().toUpperCase());
+    texto('.v-version', versaoSemRepetir(value('subtitulo'), value('terceiro-titulo')));
 
     const diferencial = value('v-diferencial').toUpperCase();
     const extra = root.querySelector('.v-extra');
@@ -507,41 +547,30 @@ window.Layout6 = (() => {
 
     // Rodapé. O painel claro termina no chevron, que avança sobre as linhas do meio:
     // cada linha tem o seu limite e o texto encolhe até caber.
-    const LIMITES = [278, 241, 246];
+    const LIMITES = [280, 245, 265];
     ['.v-c1', '.v-c2', '.v-c3'].forEach((seletor, i) => {
       const linha = root.querySelector(seletor);
       const alvo = linha.querySelector('span');
       alvo.textContent = value(['v-telefone', 'v-instagram', 'v-site'][i]);
-      for (let corpo = 29; corpo >= 19; corpo--) {
+      for (let corpo = 27; corpo >= 19; corpo--) {
         linha.style.fontSize = `${corpo}px`;
         if (alvo.offsetWidth <= LIMITES[i]) break;
       }
     });
 
-    // O ano é ancorado à direita; o modelo ocupa o que sobra, com folga para a
-    // inclinação. offsetWidth é medida de layout: não sofre o scale da prévia.
-    // Modelo e ano ocupam o mesmo patamar visual: os dois terminam no menor corpo
-    // que couber nos respectivos espaços, como na peça de referência.
-    const campoAno = root.querySelector('.v-year');
-    const campoModelo = root.querySelector('.v-model');
-    campoAno.dataset.limite = '430'; // a caixa encolhe com o texto; o teto é fixo
-    const largura = () => Math.max(240, LARGURA - 97 - campoAno.offsetWidth - 45 - 34);
-    // Maior corpo em que os dois cabem: o ano no seu teto e o modelo no que sobra.
-    // Um corpo menor estreita o ano e devolve espaço ao modelo, então a busca é direta.
-    for (let corpo = +campoModelo.dataset.max; corpo >= +campoModelo.dataset.min; corpo--) {
-      campoAno.style.fontSize = campoModelo.style.fontSize = `${corpo}px`;
-      if (!cabe(campoAno)) continue;
-      campoModelo.style.width = `${largura()}px`;
-      if (cabe(campoModelo)) break;
+    // Modelo e ano numa linha só: o maior corpo em que o conjunto cabe na largura útil.
+    // offsetWidth é medida de layout: não sofre o scale da prévia.
+    const titulo6 = root.querySelector('.v-title');
+    for (let corpo = +titulo6.dataset.max; corpo >= +titulo6.dataset.min; corpo--) {
+      titulo6.style.fontSize = `${corpo}px`;
+      if (titulo6.offsetWidth <= +titulo6.dataset.limite) break;
     }
 
     // A versão vai até o marcador do diferencial; sem ele, usa a linha inteira.
     const versao = root.querySelector('.v-version');
-    versao.style.width = `${extra.hidden ? 990 : 690}px`;
+    versao.style.width = `${extra.hidden ? 960 : Math.max(320, 1080 - 70 - extra.offsetWidth - 40 - 60)}px`;
 
-    root.querySelectorAll('.v-fit').forEach((el) => {
-      if (el !== campoAno && el !== campoModelo) fit(el);
-    });
+    root.querySelectorAll('.v-fit').forEach(fit);
     if (escondido) {
       root.hidden = true;
       root.style.visibility = '';
@@ -551,11 +580,11 @@ window.Layout6 = (() => {
   async function ready() {
     await Promise.all([...slideJobs.values()]);
     await Promise.all([
-      document.fonts.load('italic 900 215px "Barlow Condensed"'),
+      document.fonts.load('italic 800 230px "Barlow Condensed"'),
       document.fonts.load('600 31px "Barlow Condensed"')
     ]);
     await document.fonts.ready;
-    if (!window.SOUL_BARLOW_CSS || !document.fonts.check('italic 900 215px "Barlow Condensed"'))
+    if (!window.SOUL_BARLOW_CSS || !document.fonts.check('italic 800 230px "Barlow Condensed"'))
       throw Error('A fonte do layout Carrossel não carregou. Verifique a pasta assets.');
     sync();
     await Promise.all([...root.querySelectorAll('img:not([hidden])')].map((i) => i.decode()));
@@ -571,7 +600,8 @@ window.Layout6 = (() => {
       root.style.visibility = 'hidden';
       root.hidden = false;
     }
-    const estourou = [...root.querySelectorAll('.v-fit')].some((el) => !cabe(el));
+    const titulo6 = root.querySelector('.v-title');
+    const estourou = titulo6.offsetWidth > +titulo6.dataset.limite || [...root.querySelectorAll('.v-fit')].some((el) => !cabe(el));
     if (escondido) {
       root.hidden = true;
       root.style.visibility = '';
@@ -579,8 +609,40 @@ window.Layout6 = (() => {
     return estourou;
   }
 
-  return { sync, ready, errors, loadPhotos, selectSlide, validateCarousel,
+  let falhou = false;
+  return { sync, ready, errors, loadPhotos, selectSlide, validateCarousel, faltamNoEstudio, gerarNoEstudio,
     get currentSlide() { return slideIndex; },
-    setCropping(active) { cropButton.disabled = active; cropButton.textContent = active ? 'Recortando fotos…' : 'Recortar fotos 1, 2 e 4 da pasta'; },
+    setCropping(active) {
+      cropButton.disabled = active;
+      refazerButtons.forEach((b) => { b.disabled = active; });
+      cropButton.textContent = active ? 'Gerando no estúdio…' : TEXTO_DO_BOTAO;
+      if (active) {
+        falhou = false;
+        return;
+      }
+      if (!falhou) mostrarSituacao();
+      // O app termina mandando as peças e depois "cropping: false": espera elas decodificarem.
+      if (espera) {
+        const pedido = espera;
+        espera = null;
+        Promise.resolve(slideJobs.get('fotos')).then(() => pedido.resolve(), () => pedido.resolve());
+      }
+    },
+    /** Andamento enviado pelo app enquanto o motor gera as peças. */
+    setProgress(texto) {
+      if (!texto) return;
+      statusEl.textContent = texto;
+      espera?.aoAndar?.(texto);
+    },
+    /** O app não conseguiu gerar as peças: mostra o motivo e destrava quem esperava. */
+    setError(texto) {
+      falhou = true;
+      statusEl.textContent = texto || 'Não foi possível gerar as peças no estúdio.';
+      if (espera) {
+        const pedido = espera;
+        espera = null;
+        pedido.reject(new Error(statusEl.textContent));
+      }
+    },
     largura: LARGURA, altura: ALTURA };
 })();
