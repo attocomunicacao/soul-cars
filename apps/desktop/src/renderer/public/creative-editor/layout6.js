@@ -1,5 +1,5 @@
 'use strict';
-/* Layout 06 · Carrossel — 1080 × 1350.
+/* Layout 06 · Carrossel — 1080 × 1440 (3:4); especificação na skill /carrossel.
    Reprodução da peça de referência da Soul Cars: friso preto com quatro filetes
    dourados, modelo em cobre metálico com o ano em preto ao lado, três trapézios
    técnicos (preço · combustível · câmbio), foto do carro em estúdio e rodapé
@@ -12,8 +12,8 @@ window.Layout6 = (() => {
   const TEXTO_DO_BOTAO = 'Gerar fotos 1, 2 e 4 no estúdio';
   // Dentro do app há motor: o Carrossel sai sempre das peças do estúdio.
   const NO_APP = new URLSearchParams(location.search).has('app');
-  const ALTURA = 1350;
-  const ALTURA_FOTO = 619;
+  const ALTURA = 1440;
+  const ALTURA_FOTO = 598;
 
   const icone = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const WHATSAPP = icone(
@@ -36,27 +36,30 @@ window.Layout6 = (() => {
   root.setAttribute('aria-labelledby', 'tab-layout6');
   root.innerHTML = `
     <div class="v-head">
-      <h2 class="v-model v-fit" data-max="215" data-min="88"><span class="v-it"></span></h2>
-      <p class="v-year v-fit" data-max="215" data-min="88"><span class="v-it"></span></p>
-      <p class="v-version v-fit" data-max="62" data-min="26"><span class="v-it"></span></p>
+      <div class="v-title" data-max="230" data-min="90" data-limite="960">
+        <h2 class="v-model"><span class="v-it"></span></h2>
+        <p class="v-year"><span class="v-it"></span></p>
+      </div>
+      <p class="v-version v-fit" data-max="58" data-min="26"><span class="v-it"></span></p>
       <div class="v-extra"><i class="v-dot"></i><b><span class="v-it"></span></b></div>
     </div>
     <div class="v-top">
-      <i class="v-stripe" style="left:600px"></i><i class="v-stripe" style="left:624px"></i>
-      <i class="v-stripe" style="left:648px"></i><i class="v-stripe" style="left:672px"></i>
+      <i class="v-stripe" style="left:650px"></i><i class="v-stripe" style="left:676px"></i>
+      <i class="v-stripe" style="left:702px"></i><i class="v-stripe" style="left:728px"></i>
     </div>
     <div class="v-cards">
       <div class="v-card v-card-price"></div>
       <div class="v-card v-card-fuel"></div>
       <div class="v-card v-card-gear"></div>
       <p class="v-label v-price-label">VALOR À VISTA</p>
-      <i class="v-price-rule"></i>
-      <p class="v-value v-price v-fit" data-max="76" data-min="36"><span class="v-it"></span></p>
+      <i class="v-rule v-price-rule"></i>
+      <p class="v-value v-price v-fit" data-max="80" data-min="36"><span class="v-it"></span></p>
       <p class="v-label v-fuel-label">COMBUSTÍVEL</p>
-      <p class="v-value v-fuel v-fit" data-max="98" data-min="34"><span class="v-it"></span></p>
+      <i class="v-rule v-fuel-rule"></i>
+      <p class="v-value v-fuel v-fit" data-max="92" data-min="34"><span class="v-it"></span></p>
       <p class="v-label v-gear-label">CÂMBIO</p>
-      <i class="v-gear-rule"></i>
-      <p class="v-value v-gear v-fit" data-max="76" data-min="28"><span class="v-it"></span></p>
+      <i class="v-rule v-gear-rule"></i>
+      <p class="v-value v-gear v-fit" data-max="82" data-min="28"><span class="v-it"></span></p>
     </div>
     <div class="v-photo">
       <img class="v-estudio" alt="" hidden><img class="v-shadow v-layer" alt="" hidden>
@@ -80,7 +83,7 @@ window.Layout6 = (() => {
   extras.className = 'v-inputs';
   extras.innerHTML =
     '<legend><span>02</span> Carrossel</legend>' +
-    '<p class="field-hint">Três peças em 1080 × 1350, com as fotos 1, 2 e 4 da pasta levadas ao estúdio branco.</p>' +
+    '<p class="field-hint">Três peças em 1080 × 1440, com as fotos 1, 2 e 4 da pasta levadas ao estúdio branco.</p>' +
     '<label>Diferencial <span class="muted">(opcional, só o que for verdadeiro)</span>' +
     '<input name="v-diferencial" data-ajuste placeholder="COM TETO SOLAR" autocomplete="off"></label>' +
     '<label>WhatsApp<input name="v-telefone" data-ajuste value="11 96595-2083" autocomplete="off"></label>' +
@@ -191,7 +194,7 @@ window.Layout6 = (() => {
     thumb.src = src;
     thumb.hidden = false;
   }
-  /** Peça pronta do estúdio: imagem opaca na proporção da faixa (1080 × 619). */
+  /** Peça pronta do estúdio: imagem opaca na proporção da faixa (1080 × 598). */
   async function loadEstudio(index, file, avisos = [], bloqueia = false) {
     const slide = slides[index];
     if (!slide || !file) return;
@@ -467,6 +470,17 @@ window.Layout6 = (() => {
     studioFrame = requestAnimationFrame(sync);
   });
 
+  /** Versão + câmbio sem repetir o câmbio: tira as siglas (AT, MT, AUT) quando o câmbio
+   *  vai por extenso e não repete a palavra se a versão já a traz. */
+  function versaoSemRepetir(versao, cambio) {
+    const v = versao.toUpperCase().trim();
+    const c = cambio.toUpperCase().trim();
+    if (!c) return v;
+    const normal = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const limpa = v.split(/\s+/).filter((t) => t && !/^(AT|MT|AUT\.?)$/.test(t)).join(' ');
+    return normal(limpa).includes(normal(c)) ? limpa : `${limpa} ${c}`.trim();
+  }
+
   const texto = (seletor, valor) => {
     const el = root.querySelector(seletor);
     (el.querySelector('.v-it') ?? el).textContent = valor;
@@ -517,7 +531,7 @@ window.Layout6 = (() => {
     const ano = value('ano').replace(/^ANO\s*/i, '');
     texto('.v-model', window.Layouts?.model?.() || titulo);
     texto('.v-year', ano);
-    texto('.v-version', `${value('subtitulo')} ${value('terceiro-titulo')}`.trim().toUpperCase());
+    texto('.v-version', versaoSemRepetir(value('subtitulo'), value('terceiro-titulo')));
 
     const diferencial = value('v-diferencial').toUpperCase();
     const extra = root.querySelector('.v-extra');
@@ -533,41 +547,30 @@ window.Layout6 = (() => {
 
     // Rodapé. O painel claro termina no chevron, que avança sobre as linhas do meio:
     // cada linha tem o seu limite e o texto encolhe até caber.
-    const LIMITES = [278, 241, 246];
+    const LIMITES = [280, 245, 265];
     ['.v-c1', '.v-c2', '.v-c3'].forEach((seletor, i) => {
       const linha = root.querySelector(seletor);
       const alvo = linha.querySelector('span');
       alvo.textContent = value(['v-telefone', 'v-instagram', 'v-site'][i]);
-      for (let corpo = 29; corpo >= 19; corpo--) {
+      for (let corpo = 27; corpo >= 19; corpo--) {
         linha.style.fontSize = `${corpo}px`;
         if (alvo.offsetWidth <= LIMITES[i]) break;
       }
     });
 
-    // O ano é ancorado à direita; o modelo ocupa o que sobra, com folga para a
-    // inclinação. offsetWidth é medida de layout: não sofre o scale da prévia.
-    // Modelo e ano ocupam o mesmo patamar visual: os dois terminam no menor corpo
-    // que couber nos respectivos espaços, como na peça de referência.
-    const campoAno = root.querySelector('.v-year');
-    const campoModelo = root.querySelector('.v-model');
-    campoAno.dataset.limite = '430'; // a caixa encolhe com o texto; o teto é fixo
-    const largura = () => Math.max(240, LARGURA - 97 - campoAno.offsetWidth - 45 - 34);
-    // Maior corpo em que os dois cabem: o ano no seu teto e o modelo no que sobra.
-    // Um corpo menor estreita o ano e devolve espaço ao modelo, então a busca é direta.
-    for (let corpo = +campoModelo.dataset.max; corpo >= +campoModelo.dataset.min; corpo--) {
-      campoAno.style.fontSize = campoModelo.style.fontSize = `${corpo}px`;
-      if (!cabe(campoAno)) continue;
-      campoModelo.style.width = `${largura()}px`;
-      if (cabe(campoModelo)) break;
+    // Modelo e ano numa linha só: o maior corpo em que o conjunto cabe na largura útil.
+    // offsetWidth é medida de layout: não sofre o scale da prévia.
+    const titulo6 = root.querySelector('.v-title');
+    for (let corpo = +titulo6.dataset.max; corpo >= +titulo6.dataset.min; corpo--) {
+      titulo6.style.fontSize = `${corpo}px`;
+      if (titulo6.offsetWidth <= +titulo6.dataset.limite) break;
     }
 
     // A versão vai até o marcador do diferencial; sem ele, usa a linha inteira.
     const versao = root.querySelector('.v-version');
-    versao.style.width = `${extra.hidden ? 990 : 690}px`;
+    versao.style.width = `${extra.hidden ? 960 : Math.max(320, 1080 - 70 - extra.offsetWidth - 40 - 60)}px`;
 
-    root.querySelectorAll('.v-fit').forEach((el) => {
-      if (el !== campoAno && el !== campoModelo) fit(el);
-    });
+    root.querySelectorAll('.v-fit').forEach(fit);
     if (escondido) {
       root.hidden = true;
       root.style.visibility = '';
@@ -577,11 +580,11 @@ window.Layout6 = (() => {
   async function ready() {
     await Promise.all([...slideJobs.values()]);
     await Promise.all([
-      document.fonts.load('italic 900 215px "Barlow Condensed"'),
+      document.fonts.load('italic 800 230px "Barlow Condensed"'),
       document.fonts.load('600 31px "Barlow Condensed"')
     ]);
     await document.fonts.ready;
-    if (!window.SOUL_BARLOW_CSS || !document.fonts.check('italic 900 215px "Barlow Condensed"'))
+    if (!window.SOUL_BARLOW_CSS || !document.fonts.check('italic 800 230px "Barlow Condensed"'))
       throw Error('A fonte do layout Carrossel não carregou. Verifique a pasta assets.');
     sync();
     await Promise.all([...root.querySelectorAll('img:not([hidden])')].map((i) => i.decode()));
@@ -597,7 +600,8 @@ window.Layout6 = (() => {
       root.style.visibility = 'hidden';
       root.hidden = false;
     }
-    const estourou = [...root.querySelectorAll('.v-fit')].some((el) => !cabe(el));
+    const titulo6 = root.querySelector('.v-title');
+    const estourou = titulo6.offsetWidth > +titulo6.dataset.limite || [...root.querySelectorAll('.v-fit')].some((el) => !cabe(el));
     if (escondido) {
       root.hidden = true;
       root.style.visibility = '';

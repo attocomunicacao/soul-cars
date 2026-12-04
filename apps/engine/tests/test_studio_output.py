@@ -35,7 +35,7 @@ class TestSaida(unittest.TestCase):
 
         def falsa(original, recorte_png=None, cache=None, **_):
             self.chamadas.append(cache)
-            faixa = np.full((1238, 2160, 3), 240, np.uint8)
+            faixa = np.full((1196, 2160, 3), 240, np.uint8)
             relatorio = {"foto": original.name, "bloqueia": False, "nota": 0.9, "avisos": ["vista?"], "etapas": {}}
             recorte = np.zeros((40, 60, 4), np.uint8)
             recorte[10:30, 15:45] = (200, 30, 30, 255)
@@ -55,7 +55,7 @@ class TestSaida(unittest.TestCase):
         self.assertTrue(r["refeita"])
         self.assertEqual(r["avisos"], ["vista?"])
         self.assertEqual(Path(r["caminho"]), self.fotos / "ESTUDIO" / "1.png")
-        self.assertEqual(Image.open(r["caminho"]).size, (2160, 1238))
+        self.assertEqual(Image.open(r["caminho"]).size, (2160, 1196))
         relatorio = json.loads((self.fotos / "ESTUDIO" / "1.json").read_text(encoding="utf-8"))
         self.assertEqual(relatorio["versao"], self.pipeline.VERSAO)
 

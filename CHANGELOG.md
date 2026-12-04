@@ -4,7 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · versões
 
 ## [1.8.0]
 
-Carrossel com o carro fotografado em estúdio branco.
+Carrossel no padrão da peça de referência, com o carro fotografado em estúdio branco.
 
 - **Peças prontas no estúdio**: o botão "Gerar fotos 1, 2 e 4 no estúdio" leva cada foto a um estúdio branco infinito e grava `FOTOS/ESTUDIO/<n>.png`. O recorte é revisado e corrigido (teto solar, retrovisores e base refeitos com zoom, sem sobra de parede). O carro é nivelado e, na foto de frente, centralizado pelo teto. O verde e o neon da loja saem do teto, do capô e da lataria. A sombra vem do piso real, só em tons de cinza, com penumbra, luz nas bordas e um reflexo sutil no piso. As três peças seguem o mesmo enquadramento fixo, e só o tamanho do carro muda.
 - **Avisos por foto**: o Carrossel mostra quando uma foto não parece a vista esperada ou quando o recorte continuou suspeito.
@@ -18,6 +18,10 @@ Carrossel com o carro fotografado em estúdio branco.
 - **Pneu inteiro**: o recorte com zoom não arranca mais pedaços do pneu ou do protetor de baixo quando o modelo confunde a peça preta com a sombra do piso.
 - **Sombra da roda sem corte**: a sombra de contato é desenhada na própria peça. Antes, quando o pneu encostava no fim da foto, ela era cortada numa linha reta.
 - **Vídeo num arquivo só**: o Editor Mágico gera um único `VIDEO_*.mp4` em H.264 a até 20 Mbps, que serve para Instagram, Meta Ads, YouTube e Mercado Livre. A versão separada em `ANUNCIO/` deixou de existir, e o render ficou mais rápido porque não codifica o vídeo duas vezes. Vídeos acima de cerca de 100 s têm a taxa reduzida para ficar abaixo do limite de 280 MB do Mercado Livre. A Produção avisa quando um vídeo antigo passa desse limite.
+- **Carrossel em 1080 × 1440 (3:4)**, o formato da grade atual do Instagram, nas três peças.
+- **Título numa linha só**: modelo em cobre metálico e ano em preto lado a lado, na nova fonte Barlow Condensed ExtraBold, sem o buraco entre os dois.
+- **Versão sem repetir o câmbio** ("AT AUTOMÁTICO" vira "AUTOMÁTICO") e o diferencial ("● BAIXO KM") alinhado à direita; sem diferencial, não sobra a bolinha solta.
+- **Cartões contidos**: preço, combustível e câmbio cabem no próprio trapézio, todos com o filete sob o rótulo.
 
 ## [1.7.0]
 

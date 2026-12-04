@@ -39,7 +39,7 @@ from studio import (
 
 FOTOS_DO_CARROSSEL = (1, 2, 4)
 # Sobe quando a cadeia muda o resultado: a faixa gravada com outra versão é refeita.
-VERSAO = 6
+VERSAO = 7
 EXTENSOES = (".jpeg", ".jpg", ".png", ".webp", ".JPEG", ".JPG", ".PNG", ".WEBP")
 
 
@@ -316,7 +316,7 @@ def _fonte(original: Path, recorte_png: Path) -> str:
 
 
 def gerar_estudio(pasta_fotos: Path, numero: int, cache: Path | None = None, progresso=None, refazer=False) -> dict:
-    """Gera a peça pronta do Carrossel: `FOTOS/ESTUDIO/<n>.png` (2160x1238, carro no estúdio com
+    """Gera a peça pronta do Carrossel: `FOTOS/ESTUDIO/<n>.png` (2160x1196, carro no estúdio com
     sombra e profundidade) e `FOTOS/ESTUDIO/<n>.json` (relatório). Sem `refazer`, a peça feita da
     mesma foto e do mesmo recorte, na mesma versão da cadeia, não é refeita. Sem `<n>_sem_fundo.png`
     na pasta, grava também o recorte revisado ali (é o que o criativo Tráfego Pago usa).

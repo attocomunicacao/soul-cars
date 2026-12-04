@@ -6,7 +6,7 @@ curva do horizonte suave atrás do carro (sem linha dura) e piso branco com uma 
 onde o carro pousa, como a luz de cima de um estúdio. A gradação é só de luminância, para dar
 profundidade sem puxar para cor nenhuma. Um ruído mínimo evita faixas (banding) no degradê.
 
-Padrão das peças (faixa da foto de 1080 × 619 no layout 06): a posição não muda de um carro para
+Padrão das peças (faixa da foto de 1080 × 598 no layout 06): a posição não muda de um carro para
 outro, só o tamanho. Cada peça tem o centro, a linha do piso (onde os pneus tocam) e a caixa
 máxima do carro; o carro cresce até encostar na largura ou na altura máxima.
 """
@@ -18,12 +18,12 @@ from dataclasses import dataclass
 import numpy as np
 
 LARGURA = 1080
-ALTURA = 619
+ALTURA = 598
 
 
 @dataclass(frozen=True)
 class Padrao:
-    """Onde o carro fica na faixa (pixels da faixa de 1080 × 619)."""
+    """Onde o carro fica na faixa (pixels da faixa de 1080 × 598)."""
 
     centro: float  # coluna do eixo do carro
     chao: float  # linha em que os pneus tocam o piso
@@ -36,9 +36,9 @@ class Padrao:
 # O carro cresce até encostar na altura (teto a 30 px do alto da faixa) ou na largura (60 px de
 # folga dos lados no 3/4). Os 54 px abaixo do piso ficam para a sombra e o reflexo.
 PECAS = {
-    1: Padrao(centro=540, chao=565, largura=960, altura=535, horizonte=330),
-    2: Padrao(centro=540, chao=565, largura=800, altura=535, horizonte=330),
-    4: Padrao(centro=540, chao=565, largura=960, altura=535, horizonte=330),
+    1: Padrao(centro=540, chao=544, largura=960, altura=514, horizonte=319),
+    2: Padrao(centro=540, chao=544, largura=800, altura=514, horizonte=319),
+    4: Padrao(centro=540, chao=544, largura=960, altura=514, horizonte=319),
 }
 PADRAO = PECAS[1]
 
@@ -52,10 +52,10 @@ CANTOS = 0.93  # vinheta nos cantos
 
 
 def cenario(padrao: Padrao = PADRAO, escala: float = 2.0, semente: int = 7) -> np.ndarray:
-    """Faixa do cenário (HxWx3 uint8) em `escala` × 1080 × 619."""
+    """Faixa do cenário (HxWx3 uint8) em `escala` × 1080 × 598."""
     largura, altura = round(LARGURA * escala), round(ALTURA * escala)
     y, x = np.mgrid[0:altura, 0:largura].astype(np.float32)
-    v = y / escala  # coordenadas da faixa de 1080 × 619
+    v = y / escala  # coordenadas da faixa de 1080 × 598
     u = x / escala
     h = padrao.horizonte
 
