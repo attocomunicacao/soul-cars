@@ -276,6 +276,13 @@ async function exportLayouts(numbers) {
         throw new Error('Tráfego Pago: encurte os textos que excedem o espaço.');
     }
     if (numbers.includes(6)) {
+      // No app, peça sem a versão do estúdio (nivelada) é gerada agora, antes de exportar.
+      const faltam = window.SOUL_APP ? window.Layout6.faltamNoEstudio() : [];
+      if (faltam.length) {
+        message(`Gerando no estúdio ${faltam.length === 1 ? 'a foto' : 'as fotos'} ${faltam.join(', ')} do Carrossel (cerca de 1 minuto por foto)…`);
+        await window.Layout6.gerarNoEstudio({}, (texto) => message(`Gerando no estúdio · ${texto}`));
+        message(`Preparando PNG em ${variados ? 'cada formato' : dimensions}…`);
+      }
       await window.Layout6.ready();
       window.Layout6.validateCarousel();
       if (window.Layout6.errors())

@@ -14,9 +14,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from documents import crlv  # noqa: E402
 import main  # noqa: E402
 
+
 # Os CRLVs digitalizados não têm texto: a leitura passa pelo OCR, como no app.
 def ler(dados: bytes, incluir_texto: bool = False) -> dict:
     return main._ler_com_ocr_se_preciso(dados, None, incluir_texto=incluir_texto)
+
 
 ESTOQUE = Path(os.environ.get("SOUL_ESTOQUE", r"tests/fixtures/estoque-opcional"))
 
@@ -94,8 +96,12 @@ class TestSanitizar(unittest.TestCase):
         self.assertEqual(crlv.sanitizar({"modelo": "am go"})["modelo"], "")
 
     def test_mantem_valores_validos(self):
-        v = crlv.sanitizar({"renavam": "01234567890", "placa": "QDM0H07", "modelo": "2016", "chassi": "9BWZZZ377VT004251"})
-        self.assertEqual(v, {"renavam": "01234567890", "placa": "QDM0H07", "modelo": "2016", "chassi": "9BWZZZ377VT004251"})
+        v = crlv.sanitizar(
+            {"renavam": "01234567890", "placa": "QDM0H07", "modelo": "2016", "chassi": "9BWZZZ377VT004251"}
+        )
+        self.assertEqual(
+            v, {"renavam": "01234567890", "placa": "QDM0H07", "modelo": "2016", "chassi": "9BWZZZ377VT004251"}
+        )
 
     def test_recupera_valor_com_ruido(self):
         self.assertEqual(crlv.sanitizar({"renavam": "0123 456 7890"})["renavam"], "01234567890")

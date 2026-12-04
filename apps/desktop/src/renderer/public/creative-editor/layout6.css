@@ -127,6 +127,11 @@
   align-items: center;
   gap: 8px;
 }
+/* O display:flex acima venceria o [hidden]: sem diferencial a versão ocupa a linha
+   inteira e o marcador dourado ficava por cima do texto. */
+.v-extra[hidden] {
+  display: none;
+}
 .v-dot {
   width: 22px;
   height: 22px;
@@ -274,6 +279,9 @@
 .v-carousel-card span { display: block; font-size: 11px; }
 .v-carousel-card label { font-size: 11px; }
 .v-carousel-card input { width: 100%; font-size: 10px; }
+.v-carousel-card button.v-refazer { min-height: 0; margin: 4px 0; padding: 4px 6px; font-size: 11px; border-radius: 6px; }
+.v-carousel-card button.v-refazer[hidden] { display: none; }
+.v-carousel-card button.v-refazer:disabled { opacity: 0.6; cursor: wait; }
 .v-crop-carousel {
   width: 100%;
   padding: 10px;
@@ -286,6 +294,8 @@
 }
 .v-crop-carousel[hidden] { display: none; }
 .v-crop-carousel:disabled { opacity: 0.6; cursor: wait; }
+.v-carousel-avisos { margin: 6px 0 0; padding-left: 18px; font-size: 12px; color: var(--warning, #9a6400); }
+.v-carousel-avisos[hidden] { display: none; }
 .v-photo {
   position: absolute;
   left: 0;
@@ -295,13 +305,22 @@
   overflow: hidden;
   z-index: 1;
   isolation: isolate;
+  /* Estúdio branco neutro (mesmos tons do cenário do motor, studio/scene.py): parede um
+     pouco mais escura no alto, curva suave e piso claro. Só aparece por trás de um PNG
+     escolhido à mão; a peça do estúdio já traz o próprio cenário. */
   background:
-    /* Piso acetinado, curva contínua e parede iluminada por uma fonte ampla.
-       A curva fica atrás do carro; não desenha uma linha de horizonte. */
-    radial-gradient(ellipse 70% 38% at 35% 105%, #fffdf8, transparent 95%),
-    radial-gradient(ellipse 58% 85% at 32% 12%, #ffffff 8%, rgba(255, 255, 255, 0) 96%),
-    linear-gradient(180deg, #f2e9d9 0%, #faf6ed 40%, #eee2cc 62%, #f6edde 78%, #fffaf1 100%);
+    radial-gradient(ellipse 70% 38% at 50% 105%, #ffffff, transparent 95%),
+    linear-gradient(180deg, #f2f2f2 0%, #fbfbfb 53%, #f6f6f6 62%, #fcfcfc 78%, #ffffff 100%);
 }
+/* Peça pronta do estúdio: ocupa a faixa inteira. */
+.v-estudio {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 619px;
+  z-index: 4;
+}
+.v-photo.v-pronta .v-car { display: none; }
 /* Foto com fundo próprio: preenche a faixa e o estúdio sintético sai de cena. */
 .v-photo.v-real {
   background: none;
@@ -322,8 +341,10 @@
 .v-car {
   position: absolute;
   left: 50%;
-  top: 14px;
-  bottom: 26px;
+  /* Proporção da peça de referência: carro com até 540 px de altura e 40 px de piso
+     livre embaixo. O enquadramento (layout6.js) usa esta caixa como limite. */
+  top: 39px;
+  bottom: 40px;
   width: 860px;
   transform: translateX(-50%);
   z-index: 3;
@@ -447,7 +468,6 @@
   top: -204px;
 }
 
-.v-original-floor { z-index: 2; }
 .v-preview-nav {
   display: flex;
   align-items: center;

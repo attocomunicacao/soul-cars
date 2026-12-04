@@ -167,6 +167,10 @@
       finally { window.SOUL_VITRINE_READY = true; }
     } else if (data?.type === 'soul:vitrine-cropping') {
       window.Layout6?.setCropping(Boolean(data.active));
+    } else if (data?.type === 'soul:vitrine-progress') {
+      window.Layout6?.setProgress(String(data.texto || ''));
+    } else if (data?.type === 'soul:vitrine-error') {
+      window.Layout6?.setError(String(data.message || ''));
     } else if (data?.type === 'soul:aplicar-ajustes') {
       restoring = true;
       try {

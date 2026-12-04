@@ -139,14 +139,17 @@ app.on("browser-window-created", (_e, w) => {
           await new Promise(r=>setTimeout(r,500));
         }
         if(!artes.length)throw Error('Exportação PNG falhou: '+frame.contentDocument.querySelector('#status').textContent);
-        frame.contentWindow.postMessage({type:'soul:vitrine-photos',photos:[1,2,4].map(numero=>({numero,file:foto,original:foto}))},'*');
+        const faixa=document.createElement('canvas');faixa.width=1080;faixa.height=619;const fctx=faixa.getContext('2d');fctx.fillStyle='#f5f5f5';fctx.fillRect(0,0,1080,619);fctx.fillStyle='#555';fctx.fillRect(300,250,480,220);
+        const estudio=new File([await new Promise(r=>faixa.toBlob(r,'image/png'))],'estudio.png',{type:'image/png'});
+        frame.contentWindow.postMessage({type:'soul:vitrine-photos',photos:[1,2,4].map(numero=>({numero,file:foto,estudio,avisos:numero===2?['vista diferente da esperada']:[],bloqueia:false}))},'*');
         for(let i=0;i<40;i++){
           try{frame.contentWindow.Layout6.validateCarousel();break;}catch{await new Promise(r=>setTimeout(r,100));}
         }
         await frame.contentWindow.Layout6.ready();
-        const piso=frame.contentDocument.querySelector('.v-original-floor');
+        const pecaPronta=frame.contentDocument.querySelector('.v-estudio');
         const sombra=frame.contentDocument.querySelector('.v-shadow');
-        if(piso.hidden||!sombra.hidden)throw Error('Com a foto original, o carrossel deve usar o piso real da mesma numeração');
+        if(pecaPronta.hidden||!sombra.hidden||!frame.contentDocument.querySelector('.v-photo').classList.contains('v-pronta'))throw Error('Com a peça do estúdio, o carrossel deve mostrá-la no lugar do recorte com sombra sintética');
+        if(!frame.contentDocument.querySelector('.v-carousel-avisos').textContent.includes('Foto 2'))throw Error('Os avisos do estúdio não aparecem no carrossel');
         frame.contentDocument.querySelector('#export-resolution').value='2';
         frame.contentWindow.postMessage({type:'soul:instagram-export'},'*');
         let pacote=[];

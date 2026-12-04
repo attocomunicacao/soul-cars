@@ -1,9 +1,14 @@
 /**
  * Fotos do editor de criativos por veículo (slots main/left/center/right/original):
- * salvar, carregar, importar da pasta e escolher as fotos da vitrine.
+ * salvar, carregar, importar da pasta, escolher as fotos da vitrine e preparar as peças
+ * do Carrossel no estúdio do motor.
  */
-import { invoke } from "./desktop-bridge";
-import { statusProducao } from "./production-status";
+import { invoke, listen } from "./desktop-bridge";
+import {
+  gerarEstudio,
+  statusProducao,
+  type PecaDoEstudio,
+} from "./production-status";
 
 export type Slot = "main" | "left" | "center" | "right" | "original";
 /** Todos os slots válidos (o main confere de novo; aqui a interface recusa antes de enviar). */
@@ -84,44 +89,151 @@ export async function localizarFotosVitrine(pasta: string) {
         recorte: recorte ? `${pastaFotos}\\${recorte}` : null,
       };
     }),
+    /** Arquivos já gravados em FOTOS/ESTUDIO, em minúsculas. */
+    estudio: new Set((status.estudio ?? []).map((n) => n.toLowerCase())),
   };
 }
 
+/** Peças do Carrossel que ainda não têm o PNG do estúdio em FOTOS/ESTUDIO. */
+export async function faltamNoEstudio(pasta: string) {
+  const { estudio } = await localizarFotosVitrine(pasta);
+  return FOTOS_VITRINE.filter((n) => !estudio.has(`${n}.png`));
+}
+
+/**
+ * Prepara as peças do Carrossel no motor (fotos 1, 2 e 4, uma por vez): recorte revisado,
+ * carro nivelado, perspectiva, cor, cenário branco, sombra e profundidade. A peça já pronta e
+ * sem mudança volta na hora. `aoAndar` recebe o andamento em texto ("Peça 2 de 3 · …").
+ * Com `numero`, prepara só aquela foto; `refazer` ignora a peça já pronta.
+ */
+export async function prepararCarrossel(
+  pasta: string,
+  aoAndar: (texto: string) => void = () => {},
+  opcoes: { numero?: NumeroVitrine; refazer?: boolean } = {},
+): Promise<PecaDoEstudio[]> {
+  const { fotos, pastaFotos } = await localizarFotosVitrine(pasta);
+  const alvo = fotos.filter(
+    (f) => opcoes.numero === undefined || f.numero === opcoes.numero,
+  );
+  const faltam = alvo.filter((f) => !f.origem).map((f) => f.numero);
+  if (faltam.length)
+    throw new Error(
+      `Faltam na pasta FOTOS as fotos ${faltam.join(", ")} do Carrossel. Renomeie as fotos pela ordem do painel (1, 2, 3…) e tente de novo.`,
+    );
+  let etapa = "";
+  const desligar = await listen<{ pct: number; texto: string }>(
+    "engine:progresso",
+    (ev) =>
+      aoAndar(
+        `${etapa} · ${ev.payload.texto || "processando"} (${ev.payload.pct}%)`,
+      ),
+  );
+  try {
+    const pecas: PecaDoEstudio[] = [];
+    for (const [i, f] of alvo.entries()) {
+      etapa = `Peça ${i + 1} de ${alvo.length} (foto ${f.numero})`;
+      aoAndar(`${etapa}…`);
+      pecas.push(await gerarEstudio(pastaFotos, f.numero, !!opcoes.refazer));
+    }
+    return pecas;
+  } finally {
+    desligar();
+  }
+}
+
+/** Resumo do estúdio para mostrar ao usuário: quantas peças e os avisos de cada foto. */
+export function resumoDoCarrossel(pecas: PecaDoEstudio[]) {
+  const alertas = pecas.flatMap((p) => [
+    ...(p.bloqueia
+      ? [`Foto ${p.numero}: o recorte continuou suspeito; confira a peça.`]
+      : []),
+    ...p.avisos.map((a) => `Foto ${p.numero}: ${a}`),
+  ]);
+  const base =
+    pecas.length === 1
+      ? `Foto ${pecas[0].numero} refeita no estúdio.`
+      : `Carrossel pronto no estúdio: ${pecas.length} de ${pecas.length} peças.`;
+  return alertas.length ? `${base} ${alertas.join(" ")}` : base;
+}
+
+/** Peça do Carrossel carregada para o editor: o recorte (se houver) e a peça pronta do estúdio. */
+export type FotoVitrine = {
+  numero: NumeroVitrine;
+  file?: File;
+  estudio?: File;
+  avisos: string[];
+  bloqueia: boolean;
+};
+
+/** Lê um arquivo da pasta do veículo; null se ele não existir ou não abrir. */
+async function lerSeExistir(pasta: string, caminho: string) {
+  try {
+    return await invoke<ArrayBuffer>("estoque_ler", { raiz: pasta, caminho });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Peças do Carrossel já prontas na pasta: o recorte `<n>_sem_fundo.png` e a peça do estúdio
+ * `FOTOS/ESTUDIO/<n>.png`, com os avisos do relatório `<n>.json`. Foto sem nenhum dos dois fica de fora.
+ */
 export async function carregarFotosVitrine(
   pasta: string,
-): Promise<{ numero: NumeroVitrine; file: File; original?: File }[]> {
-  const { fotos } = await localizarFotosVitrine(pasta);
-  return Promise.all(
-    fotos
-      .filter((foto) => foto.recorte)
-      .map(async (foto) => {
-        const bytes = await invoke<ArrayBuffer>("estoque_ler", {
-          raiz: pasta,
-          caminho: foto.recorte,
-        });
-        let original: File | undefined;
-        if (foto.origem) {
-          const origem = await invoke<ArrayBuffer>("estoque_ler", {
-            raiz: pasta,
-            caminho: foto.origem,
-          });
-          const nome = foto.origem.split(/[\\/]/).pop()!;
-          const mime = /\.png$/i.test(nome)
-            ? "image/png"
-            : /\.webp$/i.test(nome)
-              ? "image/webp"
-              : "image/jpeg";
-          original = new File([origem], nome, { type: mime });
+): Promise<FotoVitrine[]> {
+  const {
+    fotos,
+    pastaFotos,
+    estudio: noEstudio,
+  } = await localizarFotosVitrine(pasta);
+  // Só lê o que existe: tentar abrir peça ainda não gerada enche o log de erros.
+  const doEstudio = (nome: string) =>
+    noEstudio.has(nome)
+      ? lerSeExistir(pasta, `${pastaFotos}\\ESTUDIO\\${nome}`)
+      : null;
+  const lidas = await Promise.all(
+    fotos.map(async (foto): Promise<FotoVitrine | null> => {
+      const [recorte, estudio, relatorio] = await Promise.all([
+        foto.recorte ? lerSeExistir(pasta, foto.recorte) : null,
+        doEstudio(`${foto.numero}.png`),
+        doEstudio(`${foto.numero}.json`),
+      ]);
+      if (!recorte && !estudio) return null;
+      let avisos: string[] = [];
+      let bloqueia = false;
+      if (relatorio) {
+        try {
+          const dados = JSON.parse(new TextDecoder().decode(relatorio)) as {
+            avisos?: unknown;
+            bloqueia?: unknown;
+          };
+          if (Array.isArray(dados.avisos))
+            avisos = dados.avisos.filter(
+              (a): a is string => typeof a === "string",
+            );
+          bloqueia = dados.bloqueia === true;
+        } catch {
+          // relatório ilegível: a peça vale, sem avisos
         }
-        return {
-          numero: foto.numero,
-          file: new File([bytes], `${foto.numero}_sem_fundo.png`, {
-            type: "image/png",
-          }),
-          original,
-        };
-      }),
+      }
+      return {
+        numero: foto.numero,
+        file: recorte
+          ? new File([recorte], `${foto.numero}_sem_fundo.png`, {
+              type: "image/png",
+            })
+          : undefined,
+        estudio: estudio
+          ? new File([estudio], `${foto.numero}_estudio.png`, {
+              type: "image/png",
+            })
+          : undefined,
+        avisos,
+        bloqueia,
+      };
+    }),
   );
+  return lidas.filter((f): f is FotoVitrine => f !== null);
 }
 
 export const apagarArquivosVeiculo = (veiculo: number) =>

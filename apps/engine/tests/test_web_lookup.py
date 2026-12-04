@@ -61,9 +61,14 @@ class TestLeituraDaFicha(unittest.TestCase):
 
 class TestOrdemDasFontes(unittest.TestCase):
     def test_usa_a_reserva_quando_a_primeira_falha(self):
-        reserva = {"modelo": "GLA 250", "versoes": [{"codigo": "fc:/carros/x/y-2016", "titulo": "Y", "ano": "2016"}], "busca": ""}
-        with mock.patch.object(cnw, "buscar", side_effect=cnw.SiteComErro("bloqueado. Detalhe")), mock.patch.object(
-            fichacompleta, "buscar", return_value=reserva
+        reserva = {
+            "modelo": "GLA 250",
+            "versoes": [{"codigo": "fc:/carros/x/y-2016", "titulo": "Y", "ano": "2016"}],
+            "busca": "",
+        }
+        with (
+            mock.patch.object(cnw, "buscar", side_effect=cnw.SiteComErro("bloqueado. Detalhe")),
+            mock.patch.object(fichacompleta, "buscar", return_value=reserva),
         ):
             r = ficha_web.buscar("GLA 250", "2016")
         self.assertEqual(r["fonte"], "Ficha Completa")
@@ -71,14 +76,18 @@ class TestOrdemDasFontes(unittest.TestCase):
 
     def test_primeira_fonte_vence_quando_responde(self):
         principal = {"modelo": "ARGO", "versoes": [{"codigo": "1", "titulo": "Argo", "ano": "2022"}], "busca": ""}
-        with mock.patch.object(cnw, "buscar", return_value=principal), mock.patch.object(fichacompleta, "buscar") as reserva:
+        with (
+            mock.patch.object(cnw, "buscar", return_value=principal),
+            mock.patch.object(fichacompleta, "buscar") as reserva,
+        ):
             r = ficha_web.buscar("Fiat Argo", "2022")
         self.assertEqual(r["fonte"], "Carros na Web")
         reserva.assert_not_called()
 
     def test_todas_falhando_explica_cada_uma(self):
-        with mock.patch.object(cnw, "buscar", side_effect=ValueError("a")), mock.patch.object(
-            fichacompleta, "buscar", side_effect=ValueError("b")
+        with (
+            mock.patch.object(cnw, "buscar", side_effect=ValueError("a")),
+            mock.patch.object(fichacompleta, "buscar", side_effect=ValueError("b")),
         ):
             with self.assertRaises(ValueError) as ctx:
                 ficha_web.buscar("X", "2020")

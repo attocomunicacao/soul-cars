@@ -20,7 +20,7 @@
 | Lucro mensal e setas do relatório | main/estoque/relatorio.ts |
 | Automação | apps/engine/* e main/studio/motor.ts |
 | Pronto para anunciar, registro e lembrete de pausa | compartilhado/anuncio.ts, Anunciar.tsx, AvisosAnuncio.tsx, main/estoque/vendas.ts |
-| Versão leve do vídeo para anúncio | apps/engine/video/light_export.py, main/studio/motor.ts e Producao.tsx |
+| Encode do vídeo (taxa, codificador, limite do Mercado Livre) | apps/engine/video/render.py (`taxa_video`, `args_codificador`) |
 | Entrada de arquivos da pasta sincronizada | main/studio/entrada.ts, compartilhado/entrada.ts, Entrada.tsx |
 
 ## Receita

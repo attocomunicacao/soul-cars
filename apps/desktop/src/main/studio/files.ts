@@ -16,8 +16,6 @@ export const SLOTS = ["main", "left", "center", "right", "original"] as const;
 export type Slot = (typeof SLOTS)[number];
 const IMAGENS = [".jpg", ".jpeg", ".png", ".webp"];
 const VIDEOS = [".mp4", ".mov", ".mkv", ".avi"];
-/** Subpasta da versão leve do vídeo (apps/engine/video/light_export.py). */
-export const PASTA_ANUNCIO = "ANUNCIO";
 
 const MIMES: Record<string, string> = {
   ".png": "image/png",
@@ -349,13 +347,12 @@ export type StatusProducao = {
   video_bruto: string | null;
   video_final: string | null;
   video_final_bytes: number | null;
-  /** Versão leve para anúncio, em ANUNCIO/ (fora das pastas que o render e o Instagram leem). */
-  video_leve: string | null;
-  video_leve_bytes: number | null;
   criativos: string[];
   projeto: boolean;
   /** Fotos que parecem cópia de conflito do Drive (dois computadores gravaram o mesmo arquivo). */
   conflitos: string[];
+  /** Arquivos em FOTOS/ESTUDIO (peças do Carrossel e relatórios: `1.png`, `1.json`…). */
+  estudio: string[];
 };
 
 export function statusProducao(pasta: string): StatusProducao {
@@ -375,13 +372,6 @@ export function statusProducao(pasta: string): StatusProducao {
         path.basename(p).toUpperCase().startsWith("VIDEO_") &&
         ext(p) === ".mp4",
     ) ?? null;
-  const leve =
-    arquivos(path.join(pasta, PASTA_ANUNCIO)).find(
-      (p) =>
-        path.basename(p).toUpperCase().startsWith("ANUNCIO_") &&
-        ext(p) === ".mp4" &&
-        !path.basename(p).toLowerCase().endsWith(".parcial.mp4"),
-    ) ?? null;
   const bytes = (p: string | null) => {
     if (!p) return null;
     try {
@@ -390,25 +380,30 @@ export function statusProducao(pasta: string): StatusProducao {
       return null; // sumiu entre a listagem e a leitura
     }
   };
+  const principal = escolher((p) => stem(p) === "1");
+  const pastaFotos = principal
+    ? path.dirname(principal)
+    : path.join(pasta, "FOTOS");
   return {
     doc_pdf: pdfsDoDocumento(pasta).length > 0,
     doc_md: arquivoNaRaiz(pasta, "DOC.md") !== null,
     des_md: arquivoNaRaiz(pasta, "DES.md") !== null,
     fotos: lista.map((p) => path.basename(p)),
-    principal: escolher((p) => stem(p) === "1"),
+    principal,
     sem_fundo: escolher(
       (p) => ext(p) === ".png" && (stem(p) === "1" || stem(p).startsWith("1_")),
     ),
     video_bruto: videos.find((p) => VIDEOS.includes(ext(p))) ?? null,
     video_final: final,
     video_final_bytes: bytes(final),
-    video_leve: leve,
-    video_leve_bytes: bytes(leve),
     criativos: arquivos(path.join(pasta, "CRIATIVO")).map((p) =>
       path.basename(p),
     ),
     projeto: fs.existsSync(path.join(pasta, "PROJETO")),
     conflitos: copiasDeConflito(lista.map((p) => path.basename(p))),
+    estudio: arquivos(path.join(pastaFotos, "ESTUDIO")).map((p) =>
+      path.basename(p),
+    ),
   };
 }
 
