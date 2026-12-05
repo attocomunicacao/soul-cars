@@ -116,7 +116,7 @@
     }
     window.CarGrounding.restore?.(ajustes.sombra);
     window.OriginalFloor.restore?.(ajustes.piso);
-    window.Layouts.choose(Number(ajustes.layout) === 6 ? 6 : 4);
+    window.Layouts.choose(Number(ajustes.layout));
     window.Layout6?.sync();
   }
 
@@ -165,8 +165,16 @@
       window.SOUL_VITRINE_READY = false;
       try { await window.Layout6?.loadPhotos(data.photos || []); }
       finally { window.SOUL_VITRINE_READY = true; }
+    } else if (data?.type === 'soul:story-list') {
+      window.Stories?.setDisponiveis(data.numeros);
+    } else if (data?.type === 'soul:story-photos') {
+      await window.Stories?.loadPhotos(data.photos || [], data.faltam || []);
     } else if (data?.type === 'soul:vitrine-cropping') {
       window.Layout6?.setCropping(Boolean(data.active));
+    } else if (data?.type === 'soul:vitrine-progress') {
+      window.Layout6?.setProgress(String(data.texto || ''));
+    } else if (data?.type === 'soul:vitrine-error') {
+      window.Layout6?.setError(String(data.message || ''));
     } else if (data?.type === 'soul:aplicar-ajustes') {
       restoring = true;
       try {

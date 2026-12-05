@@ -276,10 +276,23 @@ async function exportLayouts(numbers) {
         throw new Error('Tráfego Pago: encurte os textos que excedem o espaço.');
     }
     if (numbers.includes(6)) {
+      // No app, peça sem a versão do estúdio (nivelada) é gerada agora, antes de exportar.
+      const faltam = window.SOUL_APP ? window.Layout6.faltamNoEstudio() : [];
+      if (faltam.length) {
+        message(`Gerando no estúdio ${faltam.length === 1 ? 'a foto' : 'as fotos'} ${faltam.join(', ')} do Carrossel (cerca de 1 minuto por foto)…`);
+        await window.Layout6.gerarNoEstudio({}, (texto) => message(`Gerando no estúdio · ${texto}`));
+        message(`Preparando PNG em ${variados ? 'cada formato' : dimensions}…`);
+      }
       await window.Layout6.ready();
       window.Layout6.validateCarousel();
       if (window.Layout6.errors())
         throw new Error('Carrossel: encurte os textos que excedem o espaço disponível.');
+    }
+    for (const numero of [7, 8].filter((n) => numbers.includes(n))) {
+      const stories = window[`Layout${numero}`];
+      await stories.ready();
+      stories.validate();
+      if (stories.errors()) throw new Error('Stories: encurte os textos que excedem o espaço disponível.');
     }
     if (!window.htmlToImage)
       throw new Error('A biblioteca de exportação não foi encontrada na pasta assets.');
@@ -325,7 +338,9 @@ async function exportLayouts(numbers) {
       if (!blob) throw new Error('Não foi possível gerar o PNG.');
       files.push({ blob, name: fileName().replace('.png', number === 6
         ? `-carrossel-${slide + 1}.png`
-        : `-trafego-pago.png`) });
+        : number === 7 || number === 8
+          ? `-stories-${window[`Layout${number}`].chave}.png`
+          : `-trafego-pago.png`) });
     }
     // No app desktop cada layout vai como PNG para a pasta CRIATIVO do veículo;
     // no navegador, vários layouts ainda saem juntos em um ZIP.

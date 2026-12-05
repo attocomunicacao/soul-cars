@@ -1,0 +1,74 @@
+{
+  "bot": {
+    "_t": "FlowchartBotModel",
+    "id": "PrimeiroCont001",
+    "title": "PRIMEIRO CONTATO",
+    "triggers": ["ChatCreatedByContact", "ContactMessage"],
+    "manualTriggers": [],
+    "channels": [{ "id": "CanalFicticio01" }],
+    "groupIds": [],
+    "order": -100,
+    "final": false,
+    "active": true,
+    "integrity": { "checkedAtUTC": "2026-01-01T00:00:00Z", "issues": [] },
+    "steps": [
+      {
+        "_t": "FlowchartBotChatStartedEventModel",
+        "nextStepId": "PassoRegex00001",
+        "position": { "x": 0, "y": 0 },
+        "id": "PassoChegada001",
+        "createdAtUTC": "2026-01-01T00:00:00Z"
+      },
+      {
+        "_t": "RegexStepModel",
+        "options": [
+          {
+            "target": "Content",
+            "pattern": "Olá! tenho interesse: Marca Ficticia Carro Antigo 2019",
+            "stepId": "PassoIniciar001"
+          },
+          {
+            "target": "Content",
+            "pattern": ".*",
+            "stepId": "PassoResto00001"
+          }
+        ],
+        "text": null,
+        "canUseLastMessage": true,
+        "sendMessage": false,
+        "onResponseFail": null,
+        "onTimeout": null,
+        "timeout": null,
+        "waitForDelivery": false,
+        "onDeliveryFail": null,
+        "confirmationTimeout": null,
+        "position": { "x": 100, "y": 250 },
+        "id": "PassoRegex00001",
+        "createdAtUTC": "2026-01-01T00:00:00Z"
+      },
+      {
+        "_t": "StartManualEntryActionModel",
+        "botId": "BotAntigo00001",
+        "manualEventId": "PassoInicio0001",
+        "initialData": {},
+        "schedule": null,
+        "nextStepId": null,
+        "channelId": null,
+        "parallel": false,
+        "position": { "x": 950, "y": 0 },
+        "id": "PassoIniciar001",
+        "createdAtUTC": "2026-01-01T00:00:00Z"
+      },
+      {
+        "_t": "TagActionModel",
+        "option": "Add",
+        "tags": [],
+        "contactTags": ["EtiquetaFixa001"],
+        "nextStepId": null,
+        "position": { "x": 950, "y": 400 },
+        "id": "PassoResto00001",
+        "createdAtUTC": "2026-01-01T00:00:00Z"
+      }
+    ]
+  }
+}

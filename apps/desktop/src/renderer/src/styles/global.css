@@ -752,6 +752,36 @@ article {
   }
 }
 
+/* ---------------------------------------------------------------- sincronização do Drive */
+/* Fica acima das Configurações, de onde a verificação e o envio são disparados. */
+.sheet-topo {
+  z-index: 110;
+}
+.sheet-estreita {
+  width: min(520px, 100%);
+}
+.sheet-estreita progress {
+  width: 100%;
+  margin-top: 12px;
+}
+.quebra {
+  overflow-wrap: anywhere;
+}
+.linha-marcar {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.linha-marcar input {
+  flex: none;
+}
+.lista-envio {
+  max-height: 240px;
+  overflow: auto;
+  padding: 0;
+  list-style: none;
+}
+
 /* ---------------------------------------------------------------- ficha do veículo */
 .vehicle-head {
   position: sticky;

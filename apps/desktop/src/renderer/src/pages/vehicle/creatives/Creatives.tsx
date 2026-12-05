@@ -1,6 +1,8 @@
 /**
  * Aba Criativos: hospeda o editor de criativos (iframe em public/creative-editor) e
- * exporta as artes PNG para a pasta CRIATIVO do veículo.
+ * exporta as artes PNG para a pasta CRIATIVO do veículo. Para o Carrossel, pede ao motor
+ * as peças do estúdio (fotos 1, 2 e 4) e repassa o andamento ao editor. Para os Stories
+ * (Disponível e Vendido), informa as fotos da pasta e manda as originais que o editor pedir.
  */
 import { textoDoErro } from "../../../app/components";
 import { useEffect, useRef, useState } from "react";
@@ -8,10 +10,14 @@ import { atualizarVeiculo, type Veiculo } from "../../../lib/database";
 import {
   carregarFotos,
   carregarFotosVitrine,
+  carregarFotosStories,
+  listarFotosStories,
   importarFotosPadrao,
   salvarCriativo,
   salvarFoto,
   localizarFotosVitrine,
+  prepararCarrossel,
+  resumoDoCarrossel,
   FOTOS_VITRINE,
   ehSlot,
 } from "../../../lib/vehicle-files";
@@ -21,7 +27,7 @@ import {
   formatNumber,
   shortGearbox,
 } from "../../../lib/description-generator";
-import { gravarNaPasta, recortarArquivo } from "../../../lib/production-status";
+import { gravarNaPasta } from "../../../lib/production-status";
 
 export function Creatives({
   veiculo: v,
@@ -41,25 +47,55 @@ export function Creatives({
       data,
       location.protocol === "file:" ? "*" : location.origin,
     );
-  async function vitrine() {
-    if (!v.pasta) throw new Error("Vincule a pasta do veículo.");
+  /** Gera no motor as peças do estúdio das fotos 1, 2 e 4 (uma por vez; a já pronta volta
+   *  na hora) e manda o resultado ao editor. Com `numero`, refaz só aquela peça. Em erro,
+   *  avisa o editor para destravar quem espera (o Baixar). */
+  async function vitrine(pedido: { numero?: unknown; refazer?: unknown } = {}) {
     post({ type: "soul:vitrine-cropping", active: true });
     try {
-      const { fotos, pastaFotos } = await localizarFotosVitrine(v.pasta);
-      for (const f of fotos) {
-        if (!f.recorte && f.origem)
-          await recortarArquivo(
-            f.origem,
-            `${pastaFotos}/${f.numero}_sem_fundo.png`,
-          );
-      }
+      const pasta = v.pasta;
+      if (!pasta) throw new Error("Vincule a pasta do veículo.");
+      const numero = FOTOS_VITRINE.find((n) => n === pedido.numero);
+      if (pedido.numero !== undefined && numero === undefined)
+        throw new Error("Foto do carrossel inválida.");
+      const temRecorte = async () =>
+        (await localizarFotosVitrine(pasta)).fotos.some(
+          (f) => f.numero === 1 && f.recorte,
+        );
+      const recorteAntes = await temRecorte();
+      const pecas = await prepararCarrossel(
+        pasta,
+        (texto) => post({ type: "soul:vitrine-progress", texto }),
+        { numero, refazer: pedido.refazer === true },
+      );
       post({
         type: "soul:vitrine-photos",
-        photos: await carregarFotosVitrine(v.pasta),
+        photos: await carregarFotosVitrine(pasta),
       });
+      // O estúdio grava o recorte revisado da foto 1 quando ainda não havia um: o Tráfego
+      // Pago passa a usá-lo no lugar da foto com fundo.
+      if (!recorteAntes && (await temRecorte())) {
+        await importarFotosPadrao(v.id, pasta);
+        post({
+          type: "soul:photos",
+          photos: await carregarFotos(v.id, ["main"]),
+          ajustes: lerAjustes(atual.current.ajustes).ajustes,
+        });
+      }
+      setAviso(resumoDoCarrossel(pecas));
+    } catch (e) {
+      post({ type: "soul:vitrine-error", message: textoDoErro(e) });
+      throw e;
     } finally {
       post({ type: "soul:vitrine-cropping", active: false });
     }
+  }
+  /** Manda ao editor os números das fotos originais da pasta (lista vazia sem pasta). */
+  async function listaDosStories() {
+    post({
+      type: "soul:story-list",
+      numeros: v.pasta ? (await listarFotosStories(v.pasta)).numeros : [],
+    });
   }
   async function receber(event: MessageEvent) {
     if (
@@ -102,8 +138,15 @@ export function Creatives({
               type: "soul:vitrine-photos",
               photos: await carregarFotosVitrine(v.pasta),
             });
+          // Stories: o editor pede as fotos que escolheu depois de saber quais existem.
+          await listaDosStories();
           break;
         }
+        case "soul:story-refresh":
+          // Botão "Atualizar criativo": a pasta é lida de novo (fotos renomeadas ou trocadas).
+          await listaDosStories();
+          setAviso("Stories atualizados com as fotos da pasta.");
+          break;
         case "soul:ajustes": {
           const ajustes = JSON.stringify(data.ajustes);
           await atualizarVeiculo(v.id, { ajustes });
@@ -118,8 +161,26 @@ export function Creatives({
             throw new Error("Foto inválida.");
           await salvarFoto(v.id, data.slot, data.file);
           break;
+        case "soul:story-request": {
+          const numeros: unknown = data.numeros;
+          if (
+            !Array.isArray(numeros) ||
+            numeros.length > 3 ||
+            !numeros.every((n) => Number.isInteger(n) && n > 0 && n < 100)
+          )
+            throw new Error("Foto dos Stories inválida.");
+          if (!v.pasta)
+            throw new Error(
+              "Vincule a pasta do veículo para usar as fotos nos Stories.",
+            );
+          post({
+            type: "soul:story-photos",
+            ...(await carregarFotosStories(v.pasta, numeros as number[])),
+          });
+          break;
+        }
         case "soul:vitrine-crop":
-          await vitrine();
+          await vitrine({ numero: data.numero, refazer: data.refazer });
           break;
         case "soul:vitrine-photo": {
           if (
@@ -161,6 +222,15 @@ export function Creatives({
       }
     } catch (e) {
       setAviso(textoDoErro(e));
+      // O editor espera a resposta do pedido: sem ela, a faixa ficaria carregando.
+      if (data?.type === "soul:story-request")
+        post({
+          type: "soul:story-photos",
+          photos: [],
+          faltam: Array.isArray(data.numeros)
+            ? data.numeros.filter((n: unknown) => Number.isInteger(n))
+            : [],
+        });
       if (data?.type === "soul:export")
         post({
           type: "soul:export-result",

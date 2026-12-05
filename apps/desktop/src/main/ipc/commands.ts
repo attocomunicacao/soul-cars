@@ -16,6 +16,7 @@ import {
   dialog,
   ipcMain,
   nativeImage,
+  session,
   shell,
 } from "electron";
 import fs from "node:fs";
@@ -31,7 +32,14 @@ import {
   type Retangulo,
 } from "../window/embedded-sites";
 import * as utalk from "../crm/utalk";
+import {
+  criarBotsUtalk,
+  type RegistroBot,
+  type VeiculoDoBot,
+} from "../crm/utalk-bots";
+import { ehFotoNumerada } from "../../shared/utalk-bot";
 import * as leadsCrm from "../crm/leads";
+import * as whatsapp from "../whatsapp/mirror";
 import * as soulApp from "../crm/soul-app-import";
 import * as metaAds from "../meta/meta";
 import * as funil from "../funnel/funnel";
@@ -46,9 +54,18 @@ import { ultimasVendas } from "../inventory/sales";
 import * as arquivos from "../studio/files";
 import * as bancoStudio from "../studio/database";
 import * as repo from "../studio/repository";
+import { detectarPastaDrive } from "../drive/detect";
+import { migrarVinculoDrive } from "../drive/migrate";
+import { criarSincronizacao, limparBase } from "../drive/sync";
+import { mesmoCaminho } from "../../shared/estoque-rebase";
+import { aplicarSidecar, gravarSidecar } from "../studio/sidecar";
 import * as motor from "../studio/engine-bridge";
 import { criarEsquemas, EXTENSOES_EXECUTAVEIS } from "./schemas";
-import { criarCaminhosEscolhidos, validarChamada } from "./validation";
+import {
+  criarCaminhosEscolhidos,
+  dentroDe,
+  validarChamada,
+} from "./validation";
 import { registrar } from "../core/diagnostics";
 import { criarEntrada } from "../studio/intake";
 
@@ -96,6 +113,63 @@ export const iniciarPreAtendimento = () =>
   preAtendimento.iniciarPreAtendimento(emitir);
 export const pararPreAtendimento = () => preAtendimento.pararLaco();
 export const pararEntrada = () => entrada.parar();
+
+/** Sincronização com o Google Drive: download para o ESTOQUE local e envio do distribuidor. */
+const drive = criarSincronizacao({
+  banco,
+  pastaDrive: caminhos.PASTA_DRIVE,
+  estoqueLocal: caminhos.ESTOQUE,
+  pastaConflitos: caminhos.CONFLITOS_DRIVE,
+  raizAnterior: () => String(caminhos.lerConfig().driveRaizLocal ?? ""),
+  lembrarRaiz: (raiz) => caminhos.gravarConfig({ driveRaizLocal: raiz }),
+  emitir,
+});
+
+/** Converte o vínculo antigo (app direto no Drive) para o modelo de download. */
+export const migrarDrive = () =>
+  migrarVinculoDrive({
+    lerConfig: caminhos.lerConfig,
+    gravarConfig: caminhos.gravarConfig,
+    banco,
+    estoqueLocal: caminhos.ESTOQUE,
+  });
+
+const estadoDrive = () => ({
+  pasta: caminhos.PASTA_DRIVE(),
+  distribuidor: caminhos.lerConfig().driveDistribuidor === true,
+  pastaConflitos: caminhos.CONFLITOS_DRIVE(),
+  estado: drive.estado(),
+});
+
+/** Chave do link do bot modelo do uTalk na tabela `config`. */
+const CHAVE_BOT_MODELO = "utalk_bot_modelo";
+
+/** Bots do uTalk: usam o login da aba Atendimento (sessão `persist:utalk`), não o token pessoal. */
+const botsUtalk = criarBotsUtalk({
+  buscar: (url, init) =>
+    session.fromPartition("persist:utalk").fetch(url, init),
+  veiculo: (id) => repo.obterVeiculo(banco(), id) as VeiculoDoBot | null,
+  fotos: (pasta) =>
+    arquivos
+      .fotosDaPasta(pasta)
+      .filter((p) => ehFotoNumerada(path.basename(p))),
+  lerArquivo: (caminho) => fs.readFileSync(caminho),
+  modeloId: () => repo.obterConfig(banco(), CHAVE_BOT_MODELO),
+  registro: (id) => repo.obterBotUtalk(banco(), id) as RegistroBot | null,
+  registrar: (r) => repo.registrarBotUtalk(banco(), r),
+  esquecer: (id) => repo.removerBotUtalk(banco(), id),
+  progresso: (texto) => emitir("utalk-bot:progresso", texto),
+});
+
+const semSincronizacao = () => {
+  if (drive.ocupado())
+    throw new Error("Aguarde a sincronização do Drive terminar.");
+};
+
+const exigirDistribuidor = () => {
+  if (caminhos.lerConfig().driveDistribuidor !== true)
+    throw new Error("Este computador não está marcado como distribuidor.");
+};
 
 const naoVazio = (v: unknown, mensagem: string) => {
   if (v === undefined || v === null || v === "") throw new Error(mensagem);
@@ -207,7 +281,11 @@ const COMANDOS: Record<string, Comando> = {
   db_veiculos_listar: (a) => repo.listarVeiculos(banco(), a.busca),
   db_veiculo_obter: (a) => repo.obterVeiculo(banco(), a.id),
   db_veiculo_criar: (a) => repo.criarVeiculo(banco(), a.veiculo as never),
-  db_veiculo_atualizar: (a) => repo.atualizarVeiculo(banco(), a.id, a.patch),
+  db_veiculo_atualizar: (a) => {
+    repo.atualizarVeiculo(banco(), a.id, a.patch);
+    // A leitura das pastas também atualiza o veículo; só a edição do usuário vai para o outro PC.
+    if (!a.semSidecar) gravarSidecar(banco(), a.id);
+  },
   db_anuncios_listar: (a) => repo.listarAnuncios(banco(), a.veiculoId),
   db_anuncio_registrar: (a) =>
     repo.registrarAnuncio(banco(), a.anuncio as never),
@@ -243,6 +321,60 @@ const COMANDOS: Record<string, Comando> = {
         escolhidosNoDialogo.exigir(patch[campo], campo);
     return caminhos.gravarConfig(patch);
   },
+  estoque_sidecar_aplicar: (a) => aplicarSidecar(banco(), a.veiculo),
+  estoque_drive_detectar: (a) => {
+    const r = detectarPastaDrive(a.link);
+    // O caminho achado vem do disco (estrutura fixa do Drive para Desktop), não da interface:
+    // pode ser vinculado sem passar pelo seletor.
+    if (r.situacao === "encontrada") escolhidosNoDialogo.lembrar(r.caminho);
+    return r;
+  },
+
+  // ---- Google Drive (canal de download e envio) ----
+  drive_estado: () => estadoDrive(),
+  drive_vincular: (a) => {
+    escolhidosNoDialogo.exigir(a.pasta, "drivePasta");
+    semSincronizacao();
+    const local = caminhos.ESTOQUE();
+    if (dentroDe(local, a.pasta) || dentroDe(a.pasta, local))
+      throw new Error(
+        "Escolha a pasta do Drive, não o ESTOQUE deste computador.",
+      );
+    if (!mesmoCaminho(a.pasta, caminhos.PASTA_DRIVE() || "."))
+      limparBase(banco());
+    caminhos.gravarConfig({ drivePasta: a.pasta });
+    return estadoDrive();
+  },
+  // Só desfaz o vínculo: o que já foi baixado continua no computador.
+  drive_desvincular: () => {
+    semSincronizacao();
+    caminhos.gravarConfig({ drivePasta: "", driveDistribuidor: false });
+    return estadoDrive();
+  },
+  drive_distribuidor_definir: (a) => {
+    caminhos.gravarConfig({ driveDistribuidor: a.ativo });
+    return estadoDrive();
+  },
+  // Download e envio rodam em segundo plano; o andamento chega pelo evento `drive:progresso`.
+  drive_baixar: (a) => {
+    if (caminhos.PASTA_DRIVE()) void drive.baixar({ restaurar: !!a.restaurar });
+    return estadoDrive();
+  },
+  drive_cancelar: () => drive.cancelar(),
+  drive_envio_planejar: () => {
+    exigirDistribuidor();
+    return drive.planejarEnvio();
+  },
+  drive_envio_executar: (a) => {
+    exigirDistribuidor();
+    semSincronizacao();
+    void drive.enviar({
+      pastas: a.pastas,
+      removidos: a.removidos,
+      conflitos: a.conflitos,
+    });
+    return estadoDrive();
+  },
   caminhos_app: () => ({
     raizDados: caminhos.raizDados(),
     estoque: caminhos.ESTOQUE(),
@@ -263,7 +395,36 @@ const COMANDOS: Record<string, Comando> = {
   },
   utalk_token_salvar: (a) => utalk.salvarTokenUtalk(String(a.token)),
   utalk_token_remover: () => utalk.removerTokenUtalk(),
+  utalk_bot_modelo_ler: () => repo.obterConfig(banco(), CHAVE_BOT_MODELO),
+  utalk_bot_modelo_salvar: async (a) => {
+    const r = await botsUtalk.testarModelo(String(a.link));
+    repo.salvarConfig(banco(), CHAVE_BOT_MODELO, r.id);
+    return r;
+  },
+  utalk_bot_registro: (a) => repo.obterBotUtalk(banco(), Number(a.veiculoId)),
+  utalk_bot_previa: (a) =>
+    botsUtalk.previa(Number(a.veiculoId), {
+      titulo: a.titulo,
+      gatilho: a.gatilho,
+    }),
+  utalk_bot_criar: (a) =>
+    botsUtalk.criar(Number(a.veiculoId), {
+      titulo: a.titulo,
+      gatilho: a.gatilho,
+    }),
+  utalk_bot_ligacao: (a) => botsUtalk.ligacao(Number(a.veiculoId)),
+  utalk_bot_ligar: (a) => botsUtalk.ligar(Number(a.veiculoId)),
+  utalk_bot_remocao_previa: (a) => botsUtalk.previaRemocao(Number(a.veiculoId)),
+  utalk_bot_remover: (a) =>
+    botsUtalk.remover(Number(a.veiculoId), String(a.botId)),
   // ---- CRM · Leads, Meta Ads e Funil (vindos do Soul APP) ----
+  whatsapp_estado: () => whatsapp.estadoWhatsapp(),
+  whatsapp_conectar: () => {
+    whatsapp.conectarWhatsapp();
+    return true;
+  },
+  whatsapp_testar: () => whatsapp.testarWhatsapp(),
+  whatsapp_ligar: (a) => whatsapp.ligarWhatsapp(Boolean(a.ligado)),
   crm_leads_dados: () => leadsCrm.dadosLeads(),
   crm_leads_atualizar: () => leadsCrm.atualizarLeads(),
   crm_leads_config_salvar: (a) => leadsCrm.salvarConfigLeads(a.patch),
@@ -467,9 +628,10 @@ const COMANDOS: Record<string, Comando> = {
 };
 
 const ESQUEMAS = criarEsquemas({
-  raizes: () => [caminhos.raizDados(), caminhos.userData()],
+  raizes: () => [caminhos.raizDados(), caminhos.ESTOQUE(), caminhos.userData()],
   raizesAbrir: () => [
     caminhos.raizDados(),
+    caminhos.ESTOQUE(),
     caminhos.userData(),
     path.join(os.homedir(), "Pictures", "SOUL Cars"),
   ],
