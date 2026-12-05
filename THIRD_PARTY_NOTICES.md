@@ -49,14 +49,14 @@ As bibliotecas **não são redistribuídas** no instalador nem no repositório: 
 | openpyxl | 3.1.5 | MIT | direta (planilha) |
 | packaging | 26.3 | Apache-2.0 OR BSD-2-Clause | indireta |
 | pdfminer-six | 20260107 | MIT | indireta |
-| pdfplumber | 0.11.10 | MIT | direta (documentos) |
+| pdfplumber | 0.11.11 | MIT | direta (documentos) |
 | pillow | 13.0.0 | MIT-CMU (HPND) | direta (documentos) |
 | platformdirs | 4.11.8 | MIT | indireta |
 | pooch | 1.9.0 | BSD-3-Clause | indireta |
 | protobuf | 7.36.1 | BSD-3-Clause | indireta |
 | pycparser | 3.0 | BSD-3-Clause | indireta |
 | pymatting | 1.1.16 | MIT | indireta |
-| pypdfium2 | 5.13.0 | BSD-3-Clause ou Apache-2.0 (mais as licenças das bibliotecas que ele incorpora) | indireta |
+| pypdfium2 | 5.15.2 | BSD-3-Clause ou Apache-2.0 (mais as licenças das bibliotecas que ele incorpora) | indireta |
 | pytesseract | 0.3.13 | Apache-2.0 | direta (documentos) |
 | pyyaml | 6.0.3 | MIT | indireta |
 | referencing | 0.37.0 | MIT | indireta |
