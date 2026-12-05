@@ -99,7 +99,7 @@ EMBUTIDOS = """| Arquivo | Licença | Texto da licença |
 | Fontes do editor (Montserrat, Barlow Condensed, Roboto Condensed) em `apps/desktop/src/renderer/public/creative-editor/assets` | SIL Open Font License 1.1 | `*-LICENSE.txt` na mesma pasta |
 | `html-to-image` (editor de criativos) | MIT | `apps/desktop/src/renderer/public/creative-editor/assets/html-to-image-LICENSE.txt` |
 | `LOGO_SOUL.jpg` e `logo-soul.*` | Marca da SOUL Cars; pertence à loja | — |
-| Trilha do vídeo (`TRILHA.flac`) | **Não é distribuída**: fica fora do Git (`.gitignore`) e fora do instalador. Origem e licença não documentadas; cada computador usa a sua trilha (veja `docs/guides/studio-flow.md`) | — |
+| Trilha do vídeo (`TRILHA.mp3`) | "Festival", de Topher Mohr e Alex Elena, embutida no app como trilha padrão dos vídeos (escolha da loja). Uma `TRILHA.*` em `PROJETO/ASSETS` do veículo tem prioridade | — |
 
 O ffmpeg e o Tesseract (programas) **não são distribuídos** com o app: o usuário os instala à parte (veja `docs/architecture/python-engine.md`)."""
 
