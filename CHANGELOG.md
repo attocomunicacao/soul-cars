@@ -2,6 +2,28 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · versões em [SemVer](https://semver.org/lang/pt-BR/). Cada seção `## [x.y.z]` vira as notas da versão exibidas no Soul Cars Launcher.
 
+## [1.10.0]
+
+Bot do uTalk de cada carro criado pelo app.
+
+- **Preparar bot no uTalk**: na ficha do veículo, a aba Publicação ganhou o cartão "Bot do uTalk". Ele duplica o bot modelo e troca o título ("Volkswagen Saveiro 2022"), o gatilho e a etiqueta do carro ("Saveiro 2022"), as fotos numeradas da pasta FOTOS e o texto do carro (bloco "MENSAGEM PARA O WHATSAPP" do DES.md). A saudação, as esperas, o endereço e o áudio continuam iguais aos do modelo.
+- **Prévia antes de criar**: mostra o título, o gatilho (editável), as fotos e o texto. Avisa o que falta (DES.md, fotos, bot modelo) e bloqueia quando já existe um bot com o mesmo nome no uTalk. Depois de criado, aparece o botão "Abrir no uTalk".
+- **Bot modelo nas Configurações**: em Conexões › Bots do uTalk, cole o link do editor do bot que serve de modelo. O app confere os passos antes de salvar.
+- **Ligado no PRIMEIRO CONTATO**: o bot novo já entra no PRIMEIRO CONTATO. A frase do anúncio (bloco "MENSAGEM PRONTA" do DES.md, "Olá! tenho interesse: …") vai para o filtro antes da opção final, e um passo "Iniciar bot" dispara o bot do carro. A prévia avisa quando o PRIMEIRO CONTATO ainda dispara bots apagados, porque o uTalk não salva assim. O cartão mostra se o bot está ligado e tem o botão "Ligar no PRIMEIRO CONTATO" para tentar de novo.
+- **Remover do uTalk (vendido)**: o botão no mesmo cartão, depois de confirmar, tira o bot do carro do PRIMEIRO CONTATO (a frase e o passo que o dispara) e só então apaga o bot. Também acha bots feitos à mão pelo título ou gatilho do carro. A etiqueta e as fotos ficam no uTalk.
+- Usa o login da aba Atendimento, sem token novo nem custo. Os outros passos e os outros bots não mudam.
+- O bot leva no máximo 10 fotos (limite do uTalk); a prévia avisa quais ficam de fora. Os ids dos passos novos seguem o formato que o uTalk aceita, o que acaba com o erro 400 ao ligar no PRIMEIRO CONTATO.
+
+## [1.9.0]
+
+Criativos para os Stories anunciando a situação do carro.
+
+- **03 · Disponível e 04 · Vendido**: duas novas abas no editor de criativos, em 1080 × 1920 (9:16). Três fotos reais do carro empilhadas, fitas cruzadas verdes ("DISPONÍVEL") ou vermelhas ("VENDIDO"), o símbolo da loja, o título em duas linhas (branco e a cor da situação), a linha do veículo, o preço (só no Disponível) e o selo com ✓ ou carrinho.
+- **Fotos escolhidas no painel**: por padrão as fotos 2, 1 e 6 da pasta FOTOS, de cima para baixo (originais, com o fundo da loja). Cada faixa tem o número da foto e o enquadramento vertical, salvos por veículo.
+- **Atualizar criativo**: botão no painel dos Stories que lê de novo as fotos da pasta e volta à ordem padrão, para o carro que guardou uma ordem antiga ou teve as fotos renomeadas.
+- **Textos que sempre cabem**: título e preço reduzem até caber; a linha do veículo quebra em duas linhas quando é longa.
+- Baixar grava `<carro>-stories-disponivel.png` e `<carro>-stories-vendido.png` na pasta CRIATIVO. O pacote da publicação continua com Tráfego Pago e Carrossel.
+
 ## [1.8.0]
 
 Carrossel no padrão da peça de referência, com o carro fotografado em estúdio branco.

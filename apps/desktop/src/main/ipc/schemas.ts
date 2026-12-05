@@ -352,6 +352,29 @@ export function criarEsquemas(ctx: Contexto): Record<string, Esquema> {
     embutida_esconder: vazio,
     utalk_token_salvar: { args: { token: texto({ max: 4000 }) } },
     utalk_token_remover: vazio,
+    utalk_bot_modelo_ler: vazio,
+    utalk_bot_modelo_salvar: { args: { link: texto({ max: 500 }) } },
+    utalk_bot_registro: { args: { veiculoId: idVeiculo } },
+    utalk_bot_previa: {
+      args: {
+        veiculoId: idVeiculo,
+        titulo: opcional(texto({ max: 120, vazio: true })),
+        gatilho: opcional(texto({ max: 120, vazio: true })),
+      },
+    },
+    utalk_bot_criar: {
+      args: {
+        veiculoId: idVeiculo,
+        titulo: opcional(texto({ max: 120, vazio: true })),
+        gatilho: opcional(texto({ max: 120, vazio: true })),
+      },
+    },
+    utalk_bot_ligacao: { args: { veiculoId: idVeiculo } },
+    utalk_bot_ligar: { args: { veiculoId: idVeiculo } },
+    utalk_bot_remocao_previa: { args: { veiculoId: idVeiculo } },
+    utalk_bot_remover: {
+      args: { veiculoId: idVeiculo, botId: texto({ max: 40 }) },
+    },
     // ---- CRM · Leads, Meta Ads e Funil (vindos do Soul APP) ----
     whatsapp_estado: vazio,
     whatsapp_conectar: vazio,

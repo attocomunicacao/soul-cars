@@ -1,7 +1,7 @@
 /**
  * Fotos do editor de criativos por veículo (slots main/left/center/right/original):
- * salvar, carregar, importar da pasta, escolher as fotos da vitrine e preparar as peças
- * do Carrossel no estúdio do motor.
+ * salvar, carregar, importar da pasta, escolher as fotos da vitrine, preparar as peças
+ * do Carrossel no estúdio do motor e ler as fotos originais dos Stories.
  */
 import { invoke, listen } from "./desktop-bridge";
 import {
@@ -234,6 +234,59 @@ export async function carregarFotosVitrine(
     }),
   );
   return lidas.filter((f): f is FotoVitrine => f !== null);
+}
+
+/** Nome de foto original numerada (`6.jpeg`, `12.png`…) → número; recortes e outros → null. */
+export function numeroDaFoto(nome: string): number | null {
+  const m = /^(\d{1,2})\.(jpe?g|png|webp)$/i.exec(nome);
+  return m ? Number(m[1]) : null;
+}
+
+/** Números das fotos originais da pasta FOTOS, em ordem e sem repetir. */
+export async function listarFotosStories(pasta: string) {
+  const { fotos, principal } = await statusProducao(pasta);
+  const numeros = [
+    ...new Set(fotos.map(numeroDaFoto).filter((n): n is number => n !== null)),
+  ].sort((a, b) => a - b);
+  return {
+    pastaFotos: principal?.replace(/[\\/][^\\/]+$/, "") ?? `${pasta}\\FOTOS`,
+    numeros,
+    nomes: fotos,
+  };
+}
+
+/**
+ * Lê as fotos originais pedidas pelos Stories (com o fundo da loja, sem recorte). Devolve as
+ * encontradas como File e, em `faltam`, os números sem foto na pasta.
+ */
+export async function carregarFotosStories(
+  pasta: string,
+  numeros: readonly number[],
+): Promise<{ photos: { numero: number; file: File }[]; faltam: number[] }> {
+  const { pastaFotos, nomes } = await listarFotosStories(pasta);
+  const lidas = await Promise.all(
+    numeros.map(async (numero) => {
+      const nome = nomes.find((n) => numeroDaFoto(n) === numero);
+      const bytes = nome
+        ? await lerSeExistir(pasta, `${pastaFotos}\\${nome}`)
+        : null;
+      if (!nome || !bytes) return { numero, file: null };
+      const ext = nome.split(".").pop()!.toLowerCase();
+      const type =
+        ext === "png"
+          ? "image/png"
+          : ext === "webp"
+            ? "image/webp"
+            : "image/jpeg";
+      return { numero, file: new File([bytes], nome, { type }) };
+    }),
+  );
+  return {
+    photos: lidas.flatMap((l) =>
+      l.file ? [{ numero: l.numero, file: l.file }] : [],
+    ),
+    faltam: lidas.filter((l) => !l.file).map((l) => l.numero),
+  };
 }
 
 export const apagarArquivosVeiculo = (veiculo: number) =>

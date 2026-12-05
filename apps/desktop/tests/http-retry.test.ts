@@ -216,6 +216,13 @@ describe("mensagens de erro sem o corpo da resposta", () => {
     expect(resumoSeguroDoCorpo("<html>" + "a".repeat(5000))).toBe("");
     expect(resumoSeguroDoCorpo("")).toBe("");
     expect(
+      resumoSeguroDoCorpo(
+        '{"title":"One or more validation errors occurred.","errors":{"Steps[3].OrganizationFileIds":["max 10"]}}',
+      ),
+    ).toBe(
+      "One or more validation errors occurred. Campos: Steps[3].OrganizationFileIds",
+    );
+    expect(
       resumoSeguroDoCorpo('{"message":"x@y.com 12345678901"}'),
     ).not.toMatch(/x@y\.com|12345678901/);
   });

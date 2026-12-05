@@ -20,6 +20,7 @@
     "smoke:pages": "electron scripts/smoke-pages.cjs",
     "screenshots": "electron scripts/capture-screenshots.cjs",
     "carousel:preview": "electron scripts/carousel-preview.cjs",
+    "stories:preview": "electron scripts/stories-preview.cjs",
     "package": "electron-vite build && electron-builder --win --publish never",
     "lab:ai:offline": "vitest run tests/lab-offline.test.ts tests/lab-runner.test.ts tests/pre-service-guard.test.ts",
     "lab:corpus": "node scripts/lab-corpus.mjs",

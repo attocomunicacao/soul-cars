@@ -160,12 +160,37 @@ app.on("browser-window-created", (_e, w) => {
           await new Promise(r=>setTimeout(r,500));
         }
         if(pacote.length!==4)throw Error('Exportação do pacote de criativos falhou: '+frame.contentDocument.querySelector('#status').textContent);
+        // Stories (03 · Disponível e 04 · Vendido): três fotos fictícias e um PNG de cada peça.
+        const fundoStories=document.createElement('canvas');fundoStories.width=1200;fundoStories.height=800;const sctx=fundoStories.getContext('2d');sctx.fillStyle='#2f4a2a';sctx.fillRect(0,0,1200,400);sctx.fillStyle='#999';sctx.fillRect(0,400,1200,400);
+        const fotoStories=new File([await new Promise(r=>fundoStories.toBlob(r,'image/jpeg',0.9))],'1.jpg',{type:'image/jpeg'});
+        frame.contentWindow.postMessage({type:'soul:story-photos',photos:[1,2,6].map(numero=>({numero,file:fotoStories})),faltam:[]},'*');
+        await new Promise(r=>setTimeout(r,800));
+        frame.contentDocument.querySelector('#export-resolution').value='1';
+        for(const [numero,sufixo] of [[7,'-stories-disponivel.png'],[8,'-stories-vendido.png']]){
+          frame.contentDocument.querySelector('#tab-layout'+numero).click();
+          frame.contentDocument.querySelector('#export-button').click();
+          let achou=false;
+          for(let i=0;i<120&&!achou;i++){
+            const status=await window.soul.invocar('producao_status',{pasta:estoque+'/123_FORD_FIESTA_ABC1D23'});
+            achou=status.criativos.some(n=>n.endsWith(sufixo));
+            if(!achou)await new Promise(r=>setTimeout(r,250));
+          }
+          if(!achou)throw Error('Exportação dos Stories falhou ('+sufixo+'): '+frame.contentDocument.querySelector('#status').textContent);
+        }
+        // Atualizar criativo: volta à ordem padrão (2 · 1 · 6) e pede a lista da pasta de novo.
+        const campoStories=(n)=>frame.contentDocument.querySelector('[name="'+n+'"]');
+        if(!frame.contentDocument.querySelector('.s-atualizar').getClientRects().length)throw Error('Botão Atualizar criativo invisível na aba Stories');campoStories('s-foto-1').value='5';
+        frame.contentDocument.querySelector('.s-atualizar').click();
+        await new Promise(r=>setTimeout(r,500));
+        if(['s-foto-1','s-foto-2','s-foto-3'].map(n=>campoStories(n).value).join()!=='2,1,6')throw Error('Atualizar criativo não voltou à ordem padrão dos Stories');
+        if(!document.body.textContent.includes('Stories atualizados'))throw Error('O app não respondeu ao Atualizar criativo dos Stories');
+        frame.contentDocument.querySelector('#tab-layout4').click();
         const voltar=[...frame.contentDocument.querySelectorAll('button')].find(b=>b.textContent.trim()==='← Voltar aos dados');
         if(!voltar)throw Error('Botão Voltar aos dados ausente no editor de criativos');
         voltar.click();
         for(let i=0;i<30&&!document.querySelector('textarea.markdown');i++)await new Promise(r=>setTimeout(r,100));
         if(!document.querySelector('textarea.markdown')||document.querySelector('.editor iframe'))throw Error('Retorno do editor à ficha falhou');
-        return {pagina:document.querySelector('aside button.selected').textContent.trim(),sqlite:true,relatorioInterno:true,painelFotos:true,copia:true,editor:true,retornoFicha:true,pacoteDeCriativos:true,estudio3D:true,motor:motor.python,exportacao:saved,png:estoque+'/123_FORD_FIESTA_ABC1D23/CRIATIVO/'+artes[0],png3D:estoque+'/123_FORD_FIESTA_ABC1D23/CRIATIVO/'+pacote.find(n=>n.endsWith('-carrossel-1.png')),versoes:window.soul.versoes};
+        return {pagina:document.querySelector('aside button.selected').textContent.trim(),sqlite:true,relatorioInterno:true,painelFotos:true,copia:true,editor:true,retornoFicha:true,pacoteDeCriativos:true,stories:true,estudio3D:true,motor:motor.python,exportacao:saved,png:estoque+'/123_FORD_FIESTA_ABC1D23/CRIATIVO/'+artes[0],png3D:estoque+'/123_FORD_FIESTA_ABC1D23/CRIATIVO/'+pacote.find(n=>n.endsWith('-carrossel-1.png')),versoes:window.soul.versoes};
       })()`);
       // CRM embutido: uma vista na janela principal, na sessão do uTalk (persist:utalk), sem preload.
       await w.webContents.executeJavaScript(

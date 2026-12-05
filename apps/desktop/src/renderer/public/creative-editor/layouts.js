@@ -1,10 +1,12 @@
 /**
- * Registro dos layouts do editor de criativos (4 e 6 fotos) e troca entre eles.
+ * Registro dos layouts do editor de criativos (01 Tráfego Pago = 4, 02 Carrossel = 6,
+ * 03 Stories Disponível = 7, 04 Stories Vendido = 8) e troca entre eles.
  */
  'use strict';
 window.Layouts = (() => {
   const first = document.querySelector('#creative');
   const value = key => document.querySelector(`[name="${key}"]`)?.value.trim() ?? '';
+  const LAYOUTS = [4, 6, 7, 8];
   let selected = 4, frame = 0;
   function model() {
     const title = value('titulo')
@@ -21,12 +23,22 @@ window.Layouts = (() => {
     );
   }
 
-  function sync() { window.Layout4.sync(); window.Layout6.sync(); }
+  /** Versão + câmbio sem repetir o câmbio: tira as siglas (AT, MT, AUT) quando o câmbio
+   *  vai por extenso e não repete a palavra se a versão já a traz. */
+  function versao(versaoTexto, cambio) {
+    const v = versaoTexto.toUpperCase().trim();
+    const c = cambio.toUpperCase().trim();
+    if (!c) return v;
+    const normal = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const limpa = v.split(/\s+/).filter((t) => t && !/^(AT|MT|AUT\.?)$/.test(t)).join(' ');
+    return normal(limpa).includes(normal(c)) ? limpa : `${limpa} ${c}`.trim();
+  }
+
+  function sync() { window.Layout4.sync(); window.Layout6.sync(); window.Stories?.sync(); }
   function choose(number) {
     if (typeof exporting !== 'undefined' && exporting) return;
-    selected = number === 6 ? 6 : 4;
-    document.querySelector('#creative4').hidden = selected !== 4;
-    document.querySelector('#creative6').hidden = selected !== 6;
+    selected = LAYOUTS.includes(number) ? number : 4;
+    for (const n of LAYOUTS) document.querySelector(`#creative${n}`).hidden = selected !== n;
     document.querySelector('#export-button').innerHTML = 'Baixar';
     document.querySelectorAll('[data-layout]').forEach(button => {
       const active = Number(button.dataset.layout) === selected;
@@ -34,15 +46,22 @@ window.Layouts = (() => {
     });
     document.querySelector('.g-controls').closest('.editor-section')?.toggleAttribute('hidden', selected !== 4);
     document.querySelector('.v-inputs').closest('.editor-section')?.toggleAttribute('hidden', selected !== 6);
+    // Barra dos Stories acima da prévia: aparece antes de a prévia ser redimensionada.
+    document.querySelector('.s-toolbar')?.toggleAttribute('hidden', selected !== 7 && selected !== 8);
     window.ajustarPrevia?.(); sync();
     const resolution = document.querySelector('#export-resolution');
-    if (resolution) for (const option of resolution.options) option.textContent = `${option.value === '1' ? 'Padrão' : 'Alta'} · ${1080 * Number(option.value)} × ${(selected === 6 ? 1440 : 1920) * Number(option.value)}`;
+    const [largura, altura] = window.tamanhoDoLayout?.(selected) ?? [1080, 1920];
+    if (resolution) for (const option of resolution.options) option.textContent = `${option.value === '1' ? 'Padrão' : 'Alta'} · ${largura * Number(option.value)} × ${altura * Number(option.value)}`;
   }
   document.querySelectorAll('[data-layout]').forEach(button => {
     button.addEventListener('click', () => choose(Number(button.dataset.layout)));
     button.addEventListener('keydown', event => {
       if (['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
-        event.preventDefault(); choose(event.key === 'Home' ? 4 : event.key === 'End' ? 6 : selected === 4 ? 6 : 4);
+        event.preventDefault();
+        const i = LAYOUTS.indexOf(selected);
+        choose(event.key === 'Home' ? LAYOUTS[0]
+          : event.key === 'End' ? LAYOUTS[LAYOUTS.length - 1]
+          : LAYOUTS[(i + (event.key === 'ArrowRight' ? 1 : LAYOUTS.length - 1)) % LAYOUTS.length]);
         document.querySelector(`[data-layout="${selected}"]`).focus();
       }
     });
@@ -107,5 +126,5 @@ window.Layouts = (() => {
     e.setUint32(16, offset, true);
     return new Blob([...parts, ...central, end], { type: 'application/zip' });
   }
-  return { get current() { return selected; }, sync, choose, zip, model };
+  return { get current() { return selected; }, layouts: LAYOUTS, sync, choose, zip, model, versao };
 })();

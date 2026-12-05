@@ -288,6 +288,12 @@ async function exportLayouts(numbers) {
       if (window.Layout6.errors())
         throw new Error('Carrossel: encurte os textos que excedem o espaço disponível.');
     }
+    for (const numero of [7, 8].filter((n) => numbers.includes(n))) {
+      const stories = window[`Layout${numero}`];
+      await stories.ready();
+      stories.validate();
+      if (stories.errors()) throw new Error('Stories: encurte os textos que excedem o espaço disponível.');
+    }
     if (!window.htmlToImage)
       throw new Error('A biblioteca de exportação não foi encontrada na pasta assets.');
     const files = [];
@@ -332,7 +338,9 @@ async function exportLayouts(numbers) {
       if (!blob) throw new Error('Não foi possível gerar o PNG.');
       files.push({ blob, name: fileName().replace('.png', number === 6
         ? `-carrossel-${slide + 1}.png`
-        : `-trafego-pago.png`) });
+        : number === 7 || number === 8
+          ? `-stories-${window[`Layout${number}`].chave}.png`
+          : `-trafego-pago.png`) });
     }
     // No app desktop cada layout vai como PNG para a pasta CRIATIVO do veículo;
     // no navegador, vários layouts ainda saem juntos em um ZIP.

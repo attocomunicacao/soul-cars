@@ -65,6 +65,7 @@
     "tests/csp.test.ts",
     "tests/meta-url.test.ts",
     "tests/css-classes.test.ts",
-    "tests/error-text.test.ts"
+    "tests/error-text.test.ts",
+    "tests/utalk-bots.test.ts"
   ]
 }

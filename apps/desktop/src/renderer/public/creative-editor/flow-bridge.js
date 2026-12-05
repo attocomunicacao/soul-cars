@@ -58,7 +58,7 @@
     back.onclick = () => window.parent.postMessage({ type: 'soul:back' }, targetOrigin);
     document.querySelector('.app-header .brand').replaceWith(back);
     document.querySelector('.intro p:last-child').textContent =
-      'Tráfego Pago ou Carrossel. Fotos carregadas do estoque.';
+      'Tráfego Pago, Carrossel e Stories (Disponível e Vendido). Fotos carregadas do estoque.';
     window.parent.postMessage({ type: 'soul:ready' }, targetOrigin);
   });
 })();
