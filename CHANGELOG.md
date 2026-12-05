@@ -2,6 +2,14 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · versões em [SemVer](https://semver.org/lang/pt-BR/). Cada seção `## [x.y.z]` vira as notas da versão exibidas no Soul Cars Launcher.
 
+## [1.10.1]
+
+Atualizações de manutenção, sem mudança no uso do app.
+
+- **Electron 44.12.0**: correções de segurança e estabilidade do Chromium e do Node que rodam o app.
+- **Motor Python**: numpy 2.5.5, pdfplumber 0.11.11 (leitura de PDF do CRLV) e rembg 2.0.87 (recorte de fundo).
+- Lista de licenças de terceiros atualizada com as novas versões.
+
 ## [1.10.0]
 
 Bot do uTalk de cada carro criado pelo app.
