@@ -1,5 +1,9 @@
 """Monta o vídeo Soul Cars sem Premiere: tarjas + legendas animadas pelo contexto da fala + trilha + cartão final.
 
+Gera um único arquivo para todos os destinos (Instagram, Meta Ads, YouTube e Mercado Livre): H.264 High
+a até 20 Mbps, com a taxa reduzida em vídeos longos para o arquivo ficar abaixo do limite de 280 MB do
+Mercado Livre (ver taxa_video).
+
 Uso: python render.py <pasta_do_veiculo> "<veículo>" "<motor/câmbio>" "<preço>"
 """
 import atexit
@@ -40,6 +44,10 @@ BORDA_GLOW = 16
 LARGURA_MAX_TARJA = int((W - 2 * 64) / animacao_tarjas.ESCALA_MAXIMA) - 2 * BORDA_GLOW
 ESPACO_TARJAS = 8
 # Estilos e tempos originais; altura/padding são recalculados pelo texto.
+# Encode único (H.264 High): 20 Mbps sobra para o YouTube recomprimir bem e cabe no Mercado Livre.
+TAXA_MAXIMA = 20_000_000        # bps
+TETO_ARQUIVO = 260_000_000      # bytes: abaixo dos 280 MB do Mercado Livre, com folga para picos e contêiner
+TAXA_AUDIO = 192_000            # bps (AAC)
 TARJAS = [  # (y_topo, altura, tamanho_fonte, padding_x, fundo, cor_texto, entra_em, entra_ate)
     (223, 135, 75, 40, (255, 255, 255), (0, 0, 0), 0.00, 0.55),
     (336, 99, 73, 31, (1, 1, 1), (255, 255, 255), 0.25, 0.80),
@@ -55,14 +63,31 @@ NOMES_TRILHA = ("TRILHA.wav", "TRILHA.flac", "TRILHA.mp3")
 
 
 def pasta_trilha_do_app() -> Path | None:
-    """Pasta `trilha` dentro dos dados do app: a trilha padrão do usuário (o instalador não leva trilha)."""
+    """Pasta `trilha` dentro dos dados do app: reserva usada só se o app vier sem trilha embutida."""
     dados = os.environ.get("SOUL_DATA_DIR")
     return Path(dados) / "trilha" if dados else None
 
 
+def taxa_video(segundos: float) -> int:
+    """Taxa média do vídeo (bps): TAXA_MAXIMA, ou menos quando o vídeo é longo o bastante para o
+    arquivo (vídeo + áudio) passar de TETO_ARQUIVO."""
+    if segundos <= 0:
+        return TAXA_MAXIMA
+    cabe = int(TETO_ARQUIVO * 8 / segundos) - TAXA_AUDIO
+    return max(1_000_000, min(TAXA_MAXIMA, cabe))
+
+
+def args_codificador(nome: str, taxa: int) -> list:
+    """Argumentos de vídeo do FFmpeg para o codificador (h264_qsv da Intel ou libx264 na CPU)."""
+    controle = ["-b:v", str(taxa), "-maxrate", str(int(taxa * 1.25)), "-bufsize", str(taxa * 2)]
+    extra = ["-preset", "medium"] if nome == "libx264" else []
+    return ["-c:v", nome, *extra, "-profile:v", "high", *controle]
+
+
 def localizar_trilha(assets: Path) -> Path | None:
-    """Trilha do vídeo: a da pasta ASSETS do veículo, depois a do app (dados do usuário), depois uma cópia local em engine/assets."""
-    pastas = [assets, pasta_trilha_do_app(), ENGINE / "assets"]
+    """Trilha do vídeo: a da pasta ASSETS do veículo, depois a embutida no app (engine/assets, "Festival"),
+    depois a da pasta de dados do usuário (reserva)."""
+    pastas = [assets, ENGINE / "assets", pasta_trilha_do_app()]
     return next((p for base in pastas if base for n in NOMES_TRILHA if (p := base / n).is_file()), None)
 
 
@@ -304,7 +329,7 @@ def main(folder: str, veiculo: str, motor: str, preco: str) -> None:
     if root.name.upper() in ("PROJETO", "VIDEO"):
         root = root.parent
     assets = proj / "ASSETS"
-    # A trilha do app vai em FLAC (mesmo áudio da WAV, arquivo menor); a da pasta ASSETS tem prioridade.
+    # A trilha embutida no app é a padrão; a da pasta ASSETS do veículo tem prioridade.
     trilha = localizar_trilha(assets)
     logo = next((p for p in [assets / "soul-logo.jpg", assets / "LOGO_SOUL.jpg", ENGINE / "assets/soul-logo.jpg"] if p.exists()), None)
     model = (root.name.split("_") + ["SAIDA", "SAIDA"])[1]
@@ -382,7 +407,8 @@ def main(folder: str, veiculo: str, motor: str, preco: str) -> None:
         tarjas[i] = (png, w + 2 * BORDA_GLOW, y - BORDA_GLOW, spec)
 
     # 3) ffmpeg: vídeo + tarjas + legendas + cartão final + áudio
-    log("3/3 Renderizando (HEVC 1080x1920 59,94 fps 50 Mbps)...")
+    taxa = taxa_video(total)
+    log(f"3/3 Renderizando (H.264 1080x1920 59,94 fps {taxa / 1e6:.0f} Mbps)...")
     progresso(40, "Renderizando o vídeo")
     inputs = ["-i", str(video)]
     for png, *_ in tarjas:
@@ -419,23 +445,23 @@ def main(folder: str, veiculo: str, motor: str, preco: str) -> None:
     fc.append(f"[{last}]subtitles='{ass_path}':fontsdir='{fonts_dir}',trim=duration={dur},setpts=PTS-STARTPTS[vid]")
     # Cena e cartão em processos separados: o concat no grafo de overlays pode
     # bloquear o agendador do FFmpeg na transição, inclusive com encoder por CPU.
-    codificador = "hevc_qsv"
+    codificador = "h264_qsv"
 
     def codificar(entradas, filtros, mapa, segundos, destino, inicio, fim, mensagem):
         nonlocal codificador
         cmd = ["ffmpeg", "-hide_banner", "-y", "-filter_complex_threads", "2", *entradas,
                "-filter_complex", ";".join(filtros), "-map", mapa, "-an", "-t", str(segundos),
-               "-c:v", codificador, "-b:v", "50M", "-maxrate", "100M", "-bufsize", "100M",
-               "-r", FPS, "-pix_fmt", "yuv420p", "-tag:v", "hvc1", str(destino)]
+               *args_codificador(codificador, taxa), "-r", FPS, "-pix_fmt", "yuv420p", str(destino)]
         try:
             run_ffmpeg(cmd, segundos, inicio, fim, mensagem)
         except RuntimeError as erro:
-            if codificador != "hevc_qsv":
+            if codificador != "h264_qsv":
                 raise
-            log(f"  (codificador Intel falhou: {erro}; usando x265)")
-            codificador = "libx265"
-            cmd[cmd.index("hevc_qsv")] = codificador
-            run_ffmpeg(cmd, segundos, inicio, fim, mensagem + " (x265)")
+            log(f"  (codificador Intel falhou: {erro}; usando x264)")
+            codificador = "libx264"
+            i = cmd.index("-c:v")
+            cmd[i:i + len(args_codificador("h264_qsv", taxa))] = args_codificador(codificador, taxa)
+            run_ffmpeg(cmd, segundos, inicio, fim, mensagem + " (x264)")
 
     cena = work / "cena.mp4"
     codificar(inputs, fc, "[vid]", dur, cena, 40, 86, "Renderizando a cena")
@@ -449,7 +475,7 @@ def main(folder: str, veiculo: str, motor: str, preco: str) -> None:
         if codificador != codificador_cena:
             # Partes com parâmetros do mesmo encoder tornam o MP4 concatenado
             # compatível também com players que não aceitam mudança de SPS/PPS.
-            codificar(inputs, fc, "[vid]", dur, cena, 40, 86, "Refazendo a cena com x265")
+            codificar(inputs, fc, "[vid]", dur, cena, 40, 86, "Refazendo a cena com x264")
         partes.append(cartao)
 
     # Concat demuxer lê arquivos já fechados, sem grafo de vídeo concorrente.
@@ -465,8 +491,8 @@ def main(folder: str, veiculo: str, motor: str, preco: str) -> None:
         audio[0] = audio[0].replace("[voz]", "[aout]")
     tmp_out = work / "saida.mp4"
     cmd = ["ffmpeg", "-hide_banner", "-y", *entradas, "-filter_complex", ";".join(audio),
-           "-map", "0:v:0", "-map", "[aout]", "-t", str(total), "-c:v", "copy", "-tag:v", "hvc1",
-           "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-movflags", "+faststart", str(tmp_out)]
+           "-map", "0:v:0", "-map", "[aout]", "-t", str(total), "-c:v", "copy",
+           "-c:a", "aac", "-b:a", str(TAXA_AUDIO), "-ar", "48000", "-movflags", "+faststart", str(tmp_out)]
     run_ffmpeg(cmd, total, 94, 98, "Unindo cena, logo e áudio")
 
     # Só troca o arquivo final depois de conferir que o vídeo saiu inteiro.
@@ -486,7 +512,9 @@ def main(folder: str, veiculo: str, motor: str, preco: str) -> None:
     shutil.rmtree(work, ignore_errors=True)
     if work.exists():
         log(f"  (não foi possível apagar {work.name}; pode remover à mão)")
+    log(f"Arquivo final: {out.stat().st_size / 1e6:.0f} MB (limite do Mercado Livre: 280 MB)")
     progresso(100, "Vídeo pronto")
+    # Esta linha precisa ser a última: o app tira dela o caminho do vídeo pronto.
     log(f"PRONTO em {time.time() - t0:.0f}s: {out}")
 
 

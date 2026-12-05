@@ -1,5 +1,6 @@
 /* Barlow Condensed — origem dos arquivos empacotados em barlow.js.
-   Baixado de fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,900
+   Baixado de fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,800;1,900
+   (ExtraBold Italic 800: github.com/google/fonts, ofl/barlowcondensed — título do Carrossel)
    Licença: SIL Open Font License 1.1 (BarlowCondensed-LICENSE.txt). */
 @font-face {
   font-family: 'Barlow Condensed';
@@ -14,4 +15,11 @@
   font-weight: 600;
   font-display: swap;
   src: url(barlow-semibold.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+  src: url(barlow-extrabold-italic.ttf) format('truetype');
 }

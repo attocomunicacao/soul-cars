@@ -1,4 +1,5 @@
 """Valida o encerramento animado com quadros reais do FFmpeg."""
+
 import shutil
 import subprocess
 import sys
@@ -27,11 +28,36 @@ class AnimacaoLogoTests(unittest.TestCase):
             imagem.save(original)
             filtros = animacao_logo.filtros(0, 5, 320, 568, "30")
             filtros.append("[card]select='eq(n,0)+eq(n,30)+eq(n,75)+eq(n,130)+eq(n,149)'[teste]")
-            resultado = subprocess.run([
-                "ffmpeg", "-v", "error", "-y", "-filter_complex_threads", "2",
-                "-loop", "1", "-framerate", "30", "-t", "5", "-i", str(original),
-                "-filter_complex", ";".join(filtros), "-map", "[teste]", "-fps_mode", "vfr",
-                "-frames:v", "5", str(raiz / "%03d.png")], capture_output=True, text=True, timeout=25)
+            resultado = subprocess.run(
+                [
+                    "ffmpeg",
+                    "-v",
+                    "error",
+                    "-y",
+                    "-filter_complex_threads",
+                    "2",
+                    "-loop",
+                    "1",
+                    "-framerate",
+                    "30",
+                    "-t",
+                    "5",
+                    "-i",
+                    str(original),
+                    "-filter_complex",
+                    ";".join(filtros),
+                    "-map",
+                    "[teste]",
+                    "-fps_mode",
+                    "vfr",
+                    "-frames:v",
+                    "5",
+                    str(raiz / "%03d.png"),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=25,
+            )
             self.assertEqual(resultado.returncode, 0, resultado.stderr)
             quadros = sorted(raiz.glob("[0-9][0-9][0-9].png"))
             self.assertEqual(len(quadros), 5)

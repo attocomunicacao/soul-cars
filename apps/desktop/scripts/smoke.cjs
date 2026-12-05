@@ -139,14 +139,17 @@ app.on("browser-window-created", (_e, w) => {
           await new Promise(r=>setTimeout(r,500));
         }
         if(!artes.length)throw Error('Exportação PNG falhou: '+frame.contentDocument.querySelector('#status').textContent);
-        frame.contentWindow.postMessage({type:'soul:vitrine-photos',photos:[1,2,4].map(numero=>({numero,file:foto,original:foto}))},'*');
+        const faixa=document.createElement('canvas');faixa.width=1080;faixa.height=598;const fctx=faixa.getContext('2d');fctx.fillStyle='#f5f5f5';fctx.fillRect(0,0,1080,598);fctx.fillStyle='#555';fctx.fillRect(300,250,480,220);
+        const estudio=new File([await new Promise(r=>faixa.toBlob(r,'image/png'))],'estudio.png',{type:'image/png'});
+        frame.contentWindow.postMessage({type:'soul:vitrine-photos',photos:[1,2,4].map(numero=>({numero,file:foto,estudio,avisos:numero===2?['vista diferente da esperada']:[],bloqueia:false}))},'*');
         for(let i=0;i<40;i++){
           try{frame.contentWindow.Layout6.validateCarousel();break;}catch{await new Promise(r=>setTimeout(r,100));}
         }
         await frame.contentWindow.Layout6.ready();
-        const piso=frame.contentDocument.querySelector('.v-original-floor');
+        const pecaPronta=frame.contentDocument.querySelector('.v-estudio');
         const sombra=frame.contentDocument.querySelector('.v-shadow');
-        if(piso.hidden||!sombra.hidden)throw Error('Com a foto original, o carrossel deve usar o piso real da mesma numeração');
+        if(pecaPronta.hidden||!sombra.hidden||!frame.contentDocument.querySelector('.v-photo').classList.contains('v-pronta'))throw Error('Com a peça do estúdio, o carrossel deve mostrá-la no lugar do recorte com sombra sintética');
+        if(!frame.contentDocument.querySelector('.v-carousel-avisos').textContent.includes('Foto 2'))throw Error('Os avisos do estúdio não aparecem no carrossel');
         frame.contentDocument.querySelector('#export-resolution').value='2';
         frame.contentWindow.postMessage({type:'soul:instagram-export'},'*');
         let pacote=[];
@@ -157,12 +160,37 @@ app.on("browser-window-created", (_e, w) => {
           await new Promise(r=>setTimeout(r,500));
         }
         if(pacote.length!==4)throw Error('Exportação do pacote de criativos falhou: '+frame.contentDocument.querySelector('#status').textContent);
+        // Stories (03 · Disponível e 04 · Vendido): três fotos fictícias e um PNG de cada peça.
+        const fundoStories=document.createElement('canvas');fundoStories.width=1200;fundoStories.height=800;const sctx=fundoStories.getContext('2d');sctx.fillStyle='#2f4a2a';sctx.fillRect(0,0,1200,400);sctx.fillStyle='#999';sctx.fillRect(0,400,1200,400);
+        const fotoStories=new File([await new Promise(r=>fundoStories.toBlob(r,'image/jpeg',0.9))],'1.jpg',{type:'image/jpeg'});
+        frame.contentWindow.postMessage({type:'soul:story-photos',photos:[1,2,6].map(numero=>({numero,file:fotoStories})),faltam:[]},'*');
+        await new Promise(r=>setTimeout(r,800));
+        frame.contentDocument.querySelector('#export-resolution').value='1';
+        for(const [numero,sufixo] of [[7,'-stories-disponivel.png'],[8,'-stories-vendido.png']]){
+          frame.contentDocument.querySelector('#tab-layout'+numero).click();
+          frame.contentDocument.querySelector('#export-button').click();
+          let achou=false;
+          for(let i=0;i<120&&!achou;i++){
+            const status=await window.soul.invocar('producao_status',{pasta:estoque+'/123_FORD_FIESTA_ABC1D23'});
+            achou=status.criativos.some(n=>n.endsWith(sufixo));
+            if(!achou)await new Promise(r=>setTimeout(r,250));
+          }
+          if(!achou)throw Error('Exportação dos Stories falhou ('+sufixo+'): '+frame.contentDocument.querySelector('#status').textContent);
+        }
+        // Atualizar criativo: volta à ordem padrão (2 · 1 · 6) e pede a lista da pasta de novo.
+        const campoStories=(n)=>frame.contentDocument.querySelector('[name="'+n+'"]');
+        if(!frame.contentDocument.querySelector('.s-atualizar').getClientRects().length)throw Error('Botão Atualizar criativo invisível na aba Stories');campoStories('s-foto-1').value='5';
+        frame.contentDocument.querySelector('.s-atualizar').click();
+        await new Promise(r=>setTimeout(r,500));
+        if(['s-foto-1','s-foto-2','s-foto-3'].map(n=>campoStories(n).value).join()!=='2,1,6')throw Error('Atualizar criativo não voltou à ordem padrão dos Stories');
+        if(!document.body.textContent.includes('Stories atualizados'))throw Error('O app não respondeu ao Atualizar criativo dos Stories');
+        frame.contentDocument.querySelector('#tab-layout4').click();
         const voltar=[...frame.contentDocument.querySelectorAll('button')].find(b=>b.textContent.trim()==='← Voltar aos dados');
         if(!voltar)throw Error('Botão Voltar aos dados ausente no editor de criativos');
         voltar.click();
         for(let i=0;i<30&&!document.querySelector('textarea.markdown');i++)await new Promise(r=>setTimeout(r,100));
         if(!document.querySelector('textarea.markdown')||document.querySelector('.editor iframe'))throw Error('Retorno do editor à ficha falhou');
-        return {pagina:document.querySelector('aside button.selected').textContent.trim(),sqlite:true,relatorioInterno:true,painelFotos:true,copia:true,editor:true,retornoFicha:true,pacoteDeCriativos:true,estudio3D:true,motor:motor.python,exportacao:saved,png:estoque+'/123_FORD_FIESTA_ABC1D23/CRIATIVO/'+artes[0],png3D:estoque+'/123_FORD_FIESTA_ABC1D23/CRIATIVO/'+pacote.find(n=>n.endsWith('-carrossel-1.png')),versoes:window.soul.versoes};
+        return {pagina:document.querySelector('aside button.selected').textContent.trim(),sqlite:true,relatorioInterno:true,painelFotos:true,copia:true,editor:true,retornoFicha:true,pacoteDeCriativos:true,stories:true,estudio3D:true,motor:motor.python,exportacao:saved,png:estoque+'/123_FORD_FIESTA_ABC1D23/CRIATIVO/'+artes[0],png3D:estoque+'/123_FORD_FIESTA_ABC1D23/CRIATIVO/'+pacote.find(n=>n.endsWith('-carrossel-1.png')),versoes:window.soul.versoes};
       })()`);
       // CRM embutido: uma vista na janela principal, na sessão do uTalk (persist:utalk), sem preload.
       await w.webContents.executeJavaScript(
@@ -184,12 +212,12 @@ app.on("browser-window-created", (_e, w) => {
         throw new Error("Arquivo exportado não é PNG.");
       const carrossel = nativeImage.createFromPath(r.png3D);
       const tamanho = carrossel.getSize();
-      if (tamanho.width !== 2160 || tamanho.height !== 2700)
+      if (tamanho.width !== 2160 || tamanho.height !== 2880)
         throw new Error("O carrossel 3D não saiu em alta resolução.");
       // A foto sintética é cinza; laranja na faixa da foto revelaria que os
       // pontos ou as linhas do molde de conferência vazaram para o PNG.
       const pixels = carrossel.toBitmap();
-      for (let y = 1240; y < 2240; y += 2) {
+      for (let y = 1256; y < 2452; y += 2) {
         for (let x = 2; x < 2158; x += 2) {
           const i = (y * 2160 + x) * 4;
           const [b, g, vermelho] = pixels.subarray(i, i + 3);

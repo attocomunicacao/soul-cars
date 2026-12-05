@@ -20,10 +20,12 @@ export type StatusProducao = {
   video_bruto: string | null;
   video_final: string | null;
   video_final_bytes: number | null;
-  video_leve: string | null;
-  video_leve_bytes: number | null;
   criativos: string[];
   projeto: boolean;
+  /** Fotos que parecem cópia de conflito do Drive (dois computadores gravaram o mesmo arquivo). */
+  conflitos: string[];
+  /** Arquivos em FOTOS/ESTUDIO (peças do Carrossel: `1.png`, `1.json`…). */
+  estudio?: string[];
 };
 
 export const proximoNumero = (raiz: string) =>
@@ -92,6 +94,31 @@ export const recortarArquivo = (
   modelo?: string,
 ) => engine<{ caminho: string }>("remover_fundo", { origem, destino, modelo });
 
+export type PecaDoEstudio = {
+  numero: number;
+  caminho: string;
+  bloqueia: boolean;
+  nota: number | null;
+  avisos: string[];
+  refeita: boolean;
+};
+
+/**
+ * Gera a peça do Carrossel no estúdio (FOTOS/<numero>_estudio.png): recorte revisado, carro
+ * nivelado, cor neutra, cenário branco, sombra e profundidade. A primeira vez leva minutos;
+ * a foto já pronta e sem mudança volta na hora.
+ */
+export const gerarEstudio = (
+  pastaFotos: string,
+  numero: number,
+  refazer = false,
+) =>
+  engine<PecaDoEstudio>("estudio_carrossel", {
+    pasta: pastaFotos,
+    numero,
+    refazer,
+  });
+
 export type FotoOrganizada = {
   atual: string;
   novo: string;
@@ -120,8 +147,6 @@ export const gerarVideo = (
   motor: string,
   preco: string,
 ) => invoke<VideoPronto>("video_gerar", { pasta, veiculo, motor, preco });
-
-/** Recodifica o VIDEO_*.mp4 em ANUNCIO/ para subir em anúncio (cerca de 10 Mbps). */
 
 /** Etapas do fluxo, na ordem, com o que falta em cada uma. */
 export type Etapa = {

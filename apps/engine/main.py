@@ -92,7 +92,9 @@ def _crlv_por_ocr(data, senha):
         for page in pdf.pages:
             scale = 300 / 72  # 300 dpi: o CRLV escaneado tem letra miúda
             image = page.to_image(resolution=300).original.convert("RGB")
-            pages.append({"items": ocr.pagina_pdf_itens(image, scale), "width": float(page.width), "height": float(page.height)})
+            pages.append(
+                {"items": ocr.pagina_pdf_itens(image, scale), "width": float(page.width), "height": float(page.height)}
+            )
     result = crlv.sanitizar(crlv.extract(pages))
     result.update(paginas=len(pages), sem_texto=[], ocr=True, paginas_ocr=[crlv.lines(p["items"]) for p in pages])
     return result
@@ -125,6 +127,19 @@ def aquecer_recorte(params):
     return {"pronto": True, "modelo": fundo.MODELO}
 
 
+def estudio_carrossel(params):
+    """Peça do Carrossel pronta: carro da foto <numero> num estúdio branco, com sombra e
+    profundidade. Grava FOTOS/ESTUDIO/<numero>.png e o relatório ao lado."""
+    from studio import pipeline
+
+    numero = int(params["numero"])
+    if numero not in pipeline.FOTOS_DO_CARROSSEL:
+        raise ValueError("O Carrossel usa as fotos 1, 2 e 4.")
+    return pipeline.gerar_estudio(
+        Path(params["pasta"]), numero, progresso=progresso, refazer=bool(params.get("refazer"))
+    )
+
+
 def gerar_doc_md(params):
     """DOC.md do CRLV, no mesmo formato do sistema antigo."""
     from documents import crlv
@@ -134,7 +149,9 @@ def gerar_doc_md(params):
         resultado = _ler_com_ocr_se_preciso(dados, params.get("senha"), incluir_texto=True)
     except crlv.SenhaNecessaria as exc:
         return {"senha": str(exc)}
-    markdown = crlv.markdown(resultado["values"], resultado.get("paginas_texto", []), params.get("texto_integral", True))
+    markdown = crlv.markdown(
+        resultado["values"], resultado.get("paginas_texto", []), params.get("texto_integral", True)
+    )
     return {"values": resultado["values"], "markdown": markdown, "conflicts": resultado["conflicts"]}
 
 
@@ -193,6 +210,7 @@ METHODS = {
     "ocr_equipamentos": ocr_equipamentos,
     "remover_fundo": remover_fundo,
     "aquecer_recorte": aquecer_recorte,
+    "estudio_carrossel": estudio_carrossel,
     "gerar_doc_md": gerar_doc_md,
     "cnw_buscar": cnw_buscar,
     "cnw_ficha": cnw_ficha,
