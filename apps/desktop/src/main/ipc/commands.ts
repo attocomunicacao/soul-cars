@@ -16,6 +16,7 @@ import {
   dialog,
   ipcMain,
   nativeImage,
+  session,
   shell,
 } from "electron";
 import fs from "node:fs";
@@ -31,6 +32,12 @@ import {
   type Retangulo,
 } from "../window/embedded-sites";
 import * as utalk from "../crm/utalk";
+import {
+  criarBotsUtalk,
+  type RegistroBot,
+  type VeiculoDoBot,
+} from "../crm/utalk-bots";
+import { ehFotoNumerada } from "../../shared/utalk-bot";
 import * as leadsCrm from "../crm/leads";
 import * as whatsapp from "../whatsapp/mirror";
 import * as soulApp from "../crm/soul-app-import";
@@ -132,6 +139,26 @@ const estadoDrive = () => ({
   distribuidor: caminhos.lerConfig().driveDistribuidor === true,
   pastaConflitos: caminhos.CONFLITOS_DRIVE(),
   estado: drive.estado(),
+});
+
+/** Chave do link do bot modelo do uTalk na tabela `config`. */
+const CHAVE_BOT_MODELO = "utalk_bot_modelo";
+
+/** Bots do uTalk: usam o login da aba Atendimento (sessão `persist:utalk`), não o token pessoal. */
+const botsUtalk = criarBotsUtalk({
+  buscar: (url, init) =>
+    session.fromPartition("persist:utalk").fetch(url, init),
+  veiculo: (id) => repo.obterVeiculo(banco(), id) as VeiculoDoBot | null,
+  fotos: (pasta) =>
+    arquivos
+      .fotosDaPasta(pasta)
+      .filter((p) => ehFotoNumerada(path.basename(p))),
+  lerArquivo: (caminho) => fs.readFileSync(caminho),
+  modeloId: () => repo.obterConfig(banco(), CHAVE_BOT_MODELO),
+  registro: (id) => repo.obterBotUtalk(banco(), id) as RegistroBot | null,
+  registrar: (r) => repo.registrarBotUtalk(banco(), r),
+  esquecer: (id) => repo.removerBotUtalk(banco(), id),
+  progresso: (texto) => emitir("utalk-bot:progresso", texto),
 });
 
 const semSincronizacao = () => {
@@ -368,6 +395,28 @@ const COMANDOS: Record<string, Comando> = {
   },
   utalk_token_salvar: (a) => utalk.salvarTokenUtalk(String(a.token)),
   utalk_token_remover: () => utalk.removerTokenUtalk(),
+  utalk_bot_modelo_ler: () => repo.obterConfig(banco(), CHAVE_BOT_MODELO),
+  utalk_bot_modelo_salvar: async (a) => {
+    const r = await botsUtalk.testarModelo(String(a.link));
+    repo.salvarConfig(banco(), CHAVE_BOT_MODELO, r.id);
+    return r;
+  },
+  utalk_bot_registro: (a) => repo.obterBotUtalk(banco(), Number(a.veiculoId)),
+  utalk_bot_previa: (a) =>
+    botsUtalk.previa(Number(a.veiculoId), {
+      titulo: a.titulo,
+      gatilho: a.gatilho,
+    }),
+  utalk_bot_criar: (a) =>
+    botsUtalk.criar(Number(a.veiculoId), {
+      titulo: a.titulo,
+      gatilho: a.gatilho,
+    }),
+  utalk_bot_ligacao: (a) => botsUtalk.ligacao(Number(a.veiculoId)),
+  utalk_bot_ligar: (a) => botsUtalk.ligar(Number(a.veiculoId)),
+  utalk_bot_remocao_previa: (a) => botsUtalk.previaRemocao(Number(a.veiculoId)),
+  utalk_bot_remover: (a) =>
+    botsUtalk.remover(Number(a.veiculoId), String(a.botId)),
   // ---- CRM · Leads, Meta Ads e Funil (vindos do Soul APP) ----
   whatsapp_estado: () => whatsapp.estadoWhatsapp(),
   whatsapp_conectar: () => {

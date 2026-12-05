@@ -60,6 +60,7 @@
     "tests/csp.test.ts",
     "tests/meta-url.test.ts",
     "tests/css-classes.test.ts",
-    "tests/whatsapp-mirror.test.ts"
+    "tests/whatsapp-mirror.test.ts",
+    "tests/utalk-bots.test.ts"
   ]
 }

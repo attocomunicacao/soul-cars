@@ -163,4 +163,19 @@ export const MIGRACOES: { versao: number; nome: string; sql: string }[] = [
       )
     `,
   },
+  {
+    versao: 9,
+    nome: "utalk_bots",
+    // Bots do uTalk criados pelo app para cada veículo (um por veículo; mostra o link e evita repetir).
+    sql: `
+      CREATE TABLE IF NOT EXISTS utalk_bots (
+        veiculo_id  INTEGER PRIMARY KEY,
+        bot_id      TEXT    NOT NULL,
+        etiqueta_id TEXT    NOT NULL,
+        titulo      TEXT    NOT NULL,
+        gatilho     TEXT    NOT NULL,
+        criado_em   TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+      )
+    `,
+  },
 ];

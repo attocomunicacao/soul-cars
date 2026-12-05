@@ -66,6 +66,7 @@ Caminhos relativos a `apps/desktop/src/`.
 | Caminhos, config, diagnóstico | `main/core/paths.ts`, `config-json.ts`, `json-store.ts`, `diagnostics.ts`, `gpu.ts`, `legacy-ai-cleanup.ts`; `main/index.ts`, `main/window/*` |
 | Motor Python (ponte) | `main/studio/engine-bridge.ts`, `renderer/src/lib/engine-client.ts`, `apps/engine/main.py` |
 | CRM · Leads (Kanban, SDR) | `pages/crm-leads/CrmLeadsPage.tsx`, `shared/crm-leads.ts`, `shared/crm-tags.ts`, `main/crm/leads.ts`, `leads-sync.ts`, `umbler-client.ts`, `utalk-api.ts`, `utalk.ts` |
+| Bots do uTalk por veículo (duplica o bot modelo, liga no PRIMEIRO CONTATO e remove quando vendido) | `shared/utalk-bot.ts`, `main/crm/utalk-bots.ts` (API interna do editor, sessão `persist:utalk`), `pages/vehicle/publication/UtalkBot.tsx`, link do modelo em `pages/settings/ConnectionsSettings.tsx`; `docs/crm/utalk-bots.md` |
 | Soul IA (memória do histórico; alimenta exemplos reais e o Laboratório) | `pages/settings/SoulAiMemory.tsx` (em Configurações, com "Esquecer"), `main/soul-ai/*` (banco próprio `soul-ia.db`), engine `spreadsheets/soul_ai_sheet.py` |
 | Meta Ads (Campanhas) | `pages/meta-ads/MetaAdsPage.tsx`, `shared/meta-ads.ts`, `main/meta/graph-api.ts`, `meta.ts` |
 | Funil Meta → CRM | `pages/funnel/FunnelPage.tsx`, `shared/funnel.ts`, `main/funnel/funnel.ts` |
@@ -102,7 +103,8 @@ Regras puras (sem Electron, testáveis) ficam em `src/shared/` ou em arquivos do
   - token pessoal da API do uTalk (CRM) — só leitura;
   - token do Meta Ads (Graph API, permissão `ads_read`) — só leitura; painéis Leads, Campanhas e Funil;
   - Espelho de etiquetas QUENTE/FRIO para o WhatsApp Business (desligado por padrão, `main/whatsapp/*`): usa o WhatsApp Web numa janela própria (`persist:whatsapp`, login por QR, sem chave nem custo), 1 lead a cada 5 minutos, só uTalk → WhatsApp. Recurso não oficial (a API do uTalk não expõe etiquetas do WhatsApp); o roteiro da página fica isolado em `main/whatsapp/dom-script.ts`.
-  - Pré-atendimento IA (desligado por padrão): plano grátis do Groq (`groqChaveCifrada`) ou Ollama local. `main/pre-service/utalk-writer.ts` é o **único** ponto que escreve no uTalk (mensagens, fotos e etiquetas do contato).
+  - Pré-atendimento IA (desligado por padrão): plano grátis do Groq (`groqChaveCifrada`) ou Ollama local. `main/pre-service/utalk-writer.ts` é o **único** ponto que escreve em conversas e contatos do uTalk (mensagens, fotos e etiquetas do contato).
+  - Bots do uTalk por veículo: `main/crm/utalk-bots.ts` por clique na ficha, **cria** o bot do carro (com a etiqueta e as fotos) e o **liga no bot PRIMEIRO CONTATO** (só acrescenta a frase do anúncio e o passo que dispara o bot do carro), pela API interna do editor com o login da aba Atendimento (`persist:utalk`, sem token nem custo). Quando o carro é vendido, "Remover do uTalk" (com confirmação) tira o bot do PRIMEIRO CONTATO e apaga só o bot do carro. Recurso não oficial; não mexe nos outros passos nem nos outros bots.
 - Meta Ads e o registro de anúncios são locais: nada ativa ou pausa campanha remotamente.
 - O nome do pacote `apps/desktop` (`soul-cars-app`) define a pasta de dados `%APPDATA%\soul-cars-app`: não renomeie.
 - Toda versão publicada ganha uma seção `## [x.y.z]` em `CHANGELOG.md` (vira as notas no Launcher).
