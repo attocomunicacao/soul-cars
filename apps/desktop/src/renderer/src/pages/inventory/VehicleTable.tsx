@@ -4,7 +4,7 @@
  *  - Busca por nome, placa, versão ou ano.
  *  - Chave "BNDV": mostra só os veículos em estoque no BNDV (mesma lista da vitrine,
  *    comando `estoque_vitrine`), casando por pasta, id do Studio ou placa.
- *  - Selos de produção (fotos, vídeo, documento) de cada pasta, relidos a cada 15 s.
+ *  - Selos de produção (fotos, vídeo, documento) de cada pasta, relidos a cada 60 s.
  *  - A linha inteira abre a ficha (Studio); o botão de pasta abre o Explorador.
  */
 import { textoDoErro } from "../../app/components";
@@ -61,7 +61,7 @@ function ProductionBadges({ status }: { status?: StatusProducao }) {
   );
 }
 
-/** Lê a situação de produção de cada pasta agora e a cada 15 s (limpa o timer ao sair). */
+/** Lê a situação de produção de cada pasta agora e a cada 60 s (limpa o timer ao sair). */
 function useStatusDasPastas(lista: Veiculo[], ativo: boolean) {
   const [anexos, setAnexos] = useState<Record<string, StatusProducao>>({});
   useEffect(() => {
@@ -84,7 +84,7 @@ function useStatusDasPastas(lista: Veiculo[], ativo: boolean) {
       );
     };
     void ler();
-    const timer = setInterval(() => void ler(), 15_000);
+    const timer = setInterval(() => void ler(), 60_000);
     return () => {
       vivo = false;
       clearInterval(timer);

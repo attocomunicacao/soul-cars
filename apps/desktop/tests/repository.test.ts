@@ -107,6 +107,20 @@ describe("configuração, loja e relatórios", () => {
     repo.excluirRelatorio(db, a);
     expect(repo.listarRelatorios(db).length).toBe(1);
   });
+
+  it("bots do uTalk: um por veículo, o último substitui", () => {
+    expect(repo.obterBotUtalk(db, 3)).toBeNull();
+    const b = {
+      veiculo_id: 3,
+      bot_id: "Bot1",
+      etiqueta_id: "Tag1",
+      titulo: "Fiat Strada 2023",
+      gatilho: "Strada 2023",
+    };
+    repo.registrarBotUtalk(db, b);
+    repo.registrarBotUtalk(db, { ...b, bot_id: "Bot2" });
+    expect(repo.obterBotUtalk(db, 3)).toMatchObject({ ...b, bot_id: "Bot2" });
+  });
 });
 
 describe("saúde do banco", () => {

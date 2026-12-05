@@ -38,9 +38,7 @@ class TestCurvas(unittest.TestCase):
 
 class TestTimeline(unittest.TestCase):
     def animacao(self, inicio=2, fim=4):
-        return transicao(inicio, fim,
-                         {"x": 20, "opacidade": 0}, {"x": 100, "opacidade": 1},
-                         {"x": 105, "opacidade": 0})
+        return transicao(inicio, fim, {"x": 20, "opacidade": 0}, {"x": 100, "opacidade": 1}, {"x": 105, "opacidade": 0})
 
     def test_entrada_reposo_saida_e_relogio_absoluto(self):
         animacao = self.animacao()
@@ -66,9 +64,9 @@ class TestTimeline(unittest.TestCase):
         self.assertTrue(any(b - a > 1 for a, b, _, _ in segmentos))  # repouso compacto
         # A aproximação linear dos segmentos precisa acompanhar a curva original.
         for a, b, e0, e1 in segmentos:
-            real = animacao.estado((a+b)/2)
-            self.assertLess(abs(real["x"] - (e0["x"]+e1["x"])/2), 0.15)
-            self.assertLess(abs(real["opacidade"] - (e0["opacidade"]+e1["opacidade"])/2), 0.02)
+            real = animacao.estado((a + b) / 2)
+            self.assertLess(abs(real["x"] - (e0["x"] + e1["x"]) / 2), 0.15)
+            self.assertLess(abs(real["opacidade"] - (e0["opacidade"] + e1["opacidade"]) / 2), 0.02)
 
     def test_dados_invalidos_sao_rejeitados(self):
         for tempo, valor in ((-1, 0), (0, math.nan), (math.inf, 1)):
@@ -100,7 +98,13 @@ class TestAdaptadores(unittest.TestCase):
             animacao = gerar(nome, 1, 3, (540, 1400))
             self.assertEqual(animacao.estado(2), {"x": 540, "y": 1400, "escala": 1, "opacidade": 1, "blur": 0})
             self.assertEqual(animacao.estado(3)["opacidade"], 0)
-            self.assertTrue(all(math.isfinite(v) for e in (animacao.estado(1), animacao.estado(2), animacao.estado(3)) for v in e.values()))
+            self.assertTrue(
+                all(
+                    math.isfinite(v)
+                    for e in (animacao.estado(1), animacao.estado(2), animacao.estado(3))
+                    for v in e.values()
+                )
+            )
 
     def test_sombra_compartilha_tempo_com_o_texto(self):
         animacao = gerar("subida", 1, 3, (540, 1400))
@@ -120,6 +124,7 @@ class TestAdaptadores(unittest.TestCase):
         texto, brilho = eventos(animacao), eventos(animacao, glow=True)
         self.assertEqual([(a, b) for a, b, _ in texto], [(a, b) for a, b, _ in brilho])
         from motion.ass import propriedades
+
         estado = animacao.estado(2)
         self.assertIn("\\alpha&HD6&", propriedades(estado, False, True))
         self.assertIn("\\blur5", propriedades(estado, False, True))
@@ -132,6 +137,9 @@ class TestAdaptadores(unittest.TestCase):
         # Subconjunto aritmético da expressão FFmpeg, sem avaliar código arbitrário.
         convertido = expr.replace("if(", "escolher(")
         for t in (0, 1, 1.05, 1.2, 1.38, 2, 2.9, 3, 4):
-            valor = eval(convertido, {"__builtins__": {}},
-                         {"t": t, "lt": lambda a, b: a < b, "escolher": lambda cond, a, b: a if cond else b})
+            valor = eval(
+                convertido,
+                {"__builtins__": {}},
+                {"t": t, "lt": lambda a, b: a < b, "escolher": lambda cond, a, b: a if cond else b},
+            )
             self.assertAlmostEqual(valor, animacao.estado(t)["y"], delta=0.03)

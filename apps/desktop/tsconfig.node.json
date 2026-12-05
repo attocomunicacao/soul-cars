@@ -30,6 +30,10 @@
     "tests/legacy-ai-cleanup.test.ts",
     "tests/validation.test.ts",
     "tests/repository.test.ts",
+    "tests/vehicle-sidecar.test.ts",
+    "tests/drive-locate.test.ts",
+    "tests/drive-sync.test.ts",
+    "tests/estoque-rebase.test.ts",
     "tests/bndv-graphql.test.ts",
     "tests/showcase.test.ts",
     "tests/bndv-extras.test.ts",
@@ -55,6 +59,8 @@
     "tests/utalk-writer.test.ts",
     "tests/csp.test.ts",
     "tests/meta-url.test.ts",
-    "tests/css-classes.test.ts"
+    "tests/css-classes.test.ts",
+    "tests/whatsapp-mirror.test.ts",
+    "tests/utalk-bots.test.ts"
   ]
 }

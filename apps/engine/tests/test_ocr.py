@@ -63,7 +63,12 @@ def gerar_print(esperado: dict, escala: float = 1.0) -> bytes:
             d.rectangle((x, row_y + s(2), x + s(11), row_y + s(13)), fill=cor)
             d.text((x + s(17), row_y), item, fill=(40, 40, 40), font=fonte(s(13)))
         y += ((len(itens) + 1) // 2) * s(18) + s(16)
-    d.text((s(200), y + s(8)), "Legenda:    Equipamento de série     Equipamento opcional", fill=(40, 40, 40), font=fonte(s(12)))
+    d.text(
+        (s(200), y + s(8)),
+        "Legenda:    Equipamento de série     Equipamento opcional",
+        fill=(40, 40, 40),
+        font=fonte(s(12)),
+    )
     buf = io.BytesIO()
     img.save(buf, "PNG")
     return buf.getvalue()
@@ -91,7 +96,9 @@ class TestOcr(unittest.TestCase):
                 else:
                     print(f"\n  faltou [{cat}] {item}")
         extras = [
-            f"[{cat}] {x}" for cat, lista in self.resultado["itens"].items() for x in lista
+            f"[{cat}] {x}"
+            for cat, lista in self.resultado["itens"].items()
+            for x in lista
             if norm(x.replace(" [OPCIONAL — confirmar no veículo]", "")) not in {norm(e) for e in self.esperado[cat]}
         ]
         for x in extras:

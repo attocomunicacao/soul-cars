@@ -1,0 +1,129 @@
+{
+  "bot": {
+    "_t": "FlowchartBotModel",
+    "id": "BotModeloFict01",
+    "title": "Marca Ficticia Carro Teste 2020",
+    "triggers": ["Manual", "ContactMessage"],
+    "manualTriggers": ["Carro Teste 2020"],
+    "channels": [],
+    "groupIds": [],
+    "order": 1,
+    "final": false,
+    "active": false,
+    "integrity": { "checkedAtUTC": "2026-01-01T00:00:00Z", "issues": [] },
+    "steps": [
+      {
+        "_t": "FlowchartBotManualStartedEventModel",
+        "hidden": false,
+        "triggerName": "Carro Teste 2020",
+        "variables": [],
+        "nextStepId": "PassoSaudacao01",
+        "position": { "x": 0, "y": 0 },
+        "id": "PassoInicio0001",
+        "createdAtUTC": "2026-01-01T00:00:00Z"
+      },
+      {
+        "_t": "SendMessageActionModel",
+        "organizationFileId": null,
+        "organizationFileIds": [],
+        "message": "Olá! Tudo bem?",
+        "footer": null,
+        "isPrivate": false,
+        "buttons": [],
+        "waitForDelivery": false,
+        "onDeliveryFail": null,
+        "confirmationTimeout": null,
+        "nextStepId": "PassoEtiquetas1",
+        "position": { "x": 150, "y": 300 },
+        "id": "PassoSaudacao01",
+        "createdAtUTC": "2026-01-01T00:00:00Z"
+      },
+      {
+        "_t": "TagActionModel",
+        "option": "Add",
+        "tags": [],
+        "contactTags": ["EtiquetaFixa001", "EtiquetaCarro01"],
+        "nextStepId": "PassoFotos00001",
+        "position": { "x": 450, "y": 300 },
+        "id": "PassoEtiquetas1",
+        "createdAtUTC": "2026-01-01T00:00:00Z"
+      },
+      {
+        "_t": "SendMessageActionModel",
+        "organizationFileId": null,
+        "organizationFileIds": ["FotoAntiga00001", "FotoAntiga00002"],
+        "message": null,
+        "footer": null,
+        "isPrivate": false,
+        "buttons": [],
+        "waitForDelivery": false,
+        "onDeliveryFail": null,
+        "confirmationTimeout": null,
+        "nextStepId": "PassoEspera0001",
+        "position": { "x": 750, "y": 300 },
+        "id": "PassoFotos00001",
+        "createdAtUTC": "2026-01-01T00:00:00Z"
+      },
+      {
+        "_t": "WaitingActionModel",
+        "interval": {
+          "_t": "WaitingActionFixedIntervalModel",
+          "interval": "00:00:30"
+        },
+        "contactResponseStepId": null,
+        "nextStepId": "PassoTexto00001",
+        "position": { "x": 1050, "y": 300 },
+        "id": "PassoEspera0001",
+        "createdAtUTC": "2026-01-01T00:00:00Z"
+      },
+      {
+        "_t": "SendMessageActionModel",
+        "organizationFileId": null,
+        "organizationFileIds": [],
+        "message": "Carro Teste 1.0 MANUAL 2020.\nHatch | PRATA | FLEX\n\n*VALOR: R$ 10.000,00*\n*KM: 1.000*",
+        "footer": null,
+        "isPrivate": false,
+        "buttons": [],
+        "waitForDelivery": false,
+        "onDeliveryFail": null,
+        "confirmationTimeout": null,
+        "nextStepId": "PassoEndereco01",
+        "position": { "x": 1350, "y": 300 },
+        "id": "PassoTexto00001",
+        "createdAtUTC": "2026-01-01T00:00:00Z"
+      },
+      {
+        "_t": "SendMessageActionModel",
+        "organizationFileId": null,
+        "organizationFileIds": [],
+        "message": "Rua Ficticia, 100.",
+        "footer": null,
+        "isPrivate": false,
+        "buttons": [],
+        "waitForDelivery": false,
+        "onDeliveryFail": null,
+        "confirmationTimeout": null,
+        "nextStepId": "PassoAudio00001",
+        "position": { "x": 1650, "y": 300 },
+        "id": "PassoEndereco01",
+        "createdAtUTC": "2026-01-01T00:00:00Z"
+      },
+      {
+        "_t": "SendMessageActionModel",
+        "organizationFileId": null,
+        "organizationFileIds": ["AudioFixo000001"],
+        "message": null,
+        "footer": null,
+        "isPrivate": false,
+        "buttons": [],
+        "waitForDelivery": true,
+        "onDeliveryFail": null,
+        "confirmationTimeout": "00:02:00",
+        "nextStepId": null,
+        "position": { "x": 1950, "y": 300 },
+        "id": "PassoAudio00001",
+        "createdAtUTC": "2026-01-01T00:00:00Z"
+      }
+    ]
+  }
+}

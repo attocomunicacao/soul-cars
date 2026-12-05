@@ -147,4 +147,35 @@ export const MIGRACOES: { versao: number; nome: string; sql: string }[] = [
       CREATE INDEX IF NOT EXISTS idx_anuncios_veiculo ON anuncios (veiculo_id);
     `,
   },
+  {
+    versao: 8,
+    nome: "drive",
+    // Base da sincronização com o Drive: a última versão em comum de cada arquivo
+    // (chave = caminho relativo ao ESTOQUE em minúsculas).
+    sql: `
+      CREATE TABLE IF NOT EXISTS drive_arquivos (
+        chave          TEXT PRIMARY KEY,
+        remoto_tamanho INTEGER NOT NULL,
+        remoto_mtime   INTEGER NOT NULL,
+        local_tamanho  INTEGER NOT NULL,
+        local_mtime    INTEGER NOT NULL,
+        conflito       INTEGER NOT NULL DEFAULT 0
+      )
+    `,
+  },
+  {
+    versao: 9,
+    nome: "utalk_bots",
+    // Bots do uTalk criados pelo app para cada veículo (um por veículo; mostra o link e evita repetir).
+    sql: `
+      CREATE TABLE IF NOT EXISTS utalk_bots (
+        veiculo_id  INTEGER PRIMARY KEY,
+        bot_id      TEXT    NOT NULL,
+        etiqueta_id TEXT    NOT NULL,
+        titulo      TEXT    NOT NULL,
+        gatilho     TEXT    NOT NULL,
+        criado_em   TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+      )
+    `,
+  },
 ];

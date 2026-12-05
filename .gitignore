@@ -21,9 +21,13 @@ apps/engine/.venv/
 # Dados da loja (pesados, ficam dentro do projeto, nunca vão para o GitHub)
 /dados-loja/
 
-# Trilha do vídeo: origem/licença não documentada, não é redistribuída. Coloque a sua em
-# %APPDATA%/soul-cars-app/trilha/TRILHA.flac (ou em PROJETO/ASSETS do veículo).
-apps/engine/video/assets/TRILHA.*
+# Relatórios Meta Ads (exportações e relatórios reais do negócio; projeto local, fora do GitHub)
+/ads/
+
+# Pastas antigas do projeto separado (app, bots e ads ficam juntos na raiz)
+/soul-cars-app/
+/soul-cars-app-bots/
+/soul-cars-ads/
 
 # Restos locais da reestruturação
 .restructure/

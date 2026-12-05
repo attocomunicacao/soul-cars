@@ -149,7 +149,14 @@ class TestLimpezaDoTrabalho(unittest.TestCase):
         self.addCleanup(pasta.cleanup)
         work = Path(pasta.name) / ".soul_tmp"
         (work / "fontes").mkdir(parents=True)
-        for nome in ("cena.mp4", "saida.mp4", "audio16k.wav", "tarja1.png", "VIDEO_bruto_words.json", "fontes/lato.ttf"):
+        for nome in (
+            "cena.mp4",
+            "saida.mp4",
+            "audio16k.wav",
+            "tarja1.png",
+            "VIDEO_bruto_words.json",
+            "fontes/lato.ttf",
+        ):
             (work / nome).write_bytes(b"x")
         return work
 

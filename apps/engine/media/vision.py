@@ -90,7 +90,9 @@ def baixar(progresso=None) -> Path:
                     resumo.update(bloco)
                     lidos += len(bloco)
                     if total:
-                        aviso(2 + 28 * lidos / total, f"Baixando o modelo de imagem ({lidos >> 20} de {total >> 20} MB)")
+                        aviso(
+                            2 + 28 * lidos / total, f"Baixando o modelo de imagem ({lidos >> 20} de {total >> 20} MB)"
+                        )
         except OSError as exc:
             parcial.unlink(missing_ok=True)
             raise ValueError(f"Não foi possível baixar o modelo de imagem: {exc}") from exc

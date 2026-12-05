@@ -44,6 +44,7 @@ def agrupar_simples(frase):
 class TestContexto(unittest.TestCase):
     def test_biblioteca_contextual_tem_diversidade_e_registros_validos(self):
         from motion.presets import PRESETS, SAIDAS
+
         plano = contexto.planejar(falar(FALA), agrupar_simples, "FIAT ARGO 2022")
         self.assertGreaterEqual(len({p["saida"] for p in plano}), 4)
         self.assertGreaterEqual(len({p["composicao"] for p in plano}), 3)
@@ -61,7 +62,7 @@ class TestContexto(unittest.TestCase):
         self.assertTrue(any(p["assunto"] == "preco" for p in plano))
 
     def test_fala_rapida_usa_composicao_simples(self):
-        palavras = [{"w": w, "s": i*0.1, "e": i*0.1+0.08} for i, w in enumerate("Venha conhecer hoje".split())]
+        palavras = [{"w": w, "s": i * 0.1, "e": i * 0.1 + 0.08} for i, w in enumerate("Venha conhecer hoje".split())]
         plano = contexto.planejar(palavras, agrupar_simples, "X")
         self.assertTrue(all(p["composicao"] in ("linha", "duas_linhas") for p in plano))
 
@@ -126,8 +127,9 @@ class TestContexto(unittest.TestCase):
             self.assertTrue(any(p["destaque"] is not None for p in plano if p["assunto"] == assunto))
 
     def test_destaque_nao_vira_rotina(self):
-        plano = contexto.planejar(falar("Carro muito bonito, conservado, bem cuidado, lindo demais, perfeito."),
-                                  agrupar_simples, "X")
+        plano = contexto.planejar(
+            falar("Carro muito bonito, conservado, bem cuidado, lindo demais, perfeito."), agrupar_simples, "X"
+        )
         livres = [p for p in plano if p["assunto"] not in contexto.DESTAQUE_OBRIGATORIO]
         for antes, depois in zip(livres, livres[1:]):
             self.assertFalse(antes["destaque"] is not None and depois["destaque"] is not None)
@@ -195,14 +197,22 @@ class TestComposicaoEditorial(unittest.TestCase):
         for nome in composicao.PADROES:
             itens = composicao.distribuir({**self.plano("MOTOR FLEX MANUAL", None), "composicao": nome}, render.FONT)
             self.assertTrue(all(i["tamanho"] == composicao.CORPO for i in itens), nome)
-            self.assertTrue(all(110 - 1e-6 <= i["x"] - i["largura"]/2 for i in itens), nome)
-            self.assertTrue(all(i["x"] + i["largura"]/2 <= 970 + 1e-6 for i in itens), nome)
+            self.assertTrue(all(110 - 1e-6 <= i["x"] - i["largura"] / 2 for i in itens), nome)
+            self.assertTrue(all(i["x"] + i["largura"] / 2 <= 970 + 1e-6 for i in itens), nome)
             self.assertTrue(all(1250 <= i["y"] <= 1550 for i in itens), nome)
             self.assertEqual([i["texto"] for i in itens], ["MOTOR", "FLEX", "MANUAL"])
 
     def plano(self, texto="Por apenas 62 mil", destaque=2):
-        return {"palavras": falar(texto), "destaque": destaque, "animacao": "subida",
-                "intensidade": 1, "direcao": 1, "assunto": "preco", "ordem": 0, "frase": 0}
+        return {
+            "palavras": falar(texto),
+            "destaque": destaque,
+            "animacao": "subida",
+            "intensidade": 1,
+            "direcao": 1,
+            "assunto": "preco",
+            "ordem": 0,
+            "frase": 0,
+        }
 
     def test_duas_linhas_preservam_ordem_e_margens(self):
         p = self.plano()
@@ -251,7 +261,11 @@ class TestComposicaoEditorial(unittest.TestCase):
             linhas = ass.read_text(encoding="utf-8").splitlines()
         for w in p["palavras"]:
             texto = w["w"].upper()
-            eventos = [linha.split(",", 9) for linha in linhas if linha.startswith("Dialogue: 1,") and linha.endswith("}" + texto)]
+            eventos = [
+                linha.split(",", 9)
+                for linha in linhas
+                if linha.startswith("Dialogue: 1,") and linha.endswith("}" + texto)
+            ]
             self.assertTrue(eventos, w["w"])
             esperado = legendas.ass_time(max(p["palavras"][0]["s"], w["s"] - 0.02))
             self.assertEqual(eventos[0][1], esperado)
@@ -277,18 +291,45 @@ class TestAssRenderiza(unittest.TestCase):
         f = str(fontes).replace("\\", "/").replace(":", "\\:")
         saida = self.pasta / "q.png"
         r = subprocess.run(
-            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi",
-             "-i", f"color=c=0x5a6470:s=1080x1920:r=30:d={duracao}",
-             "-vf", f"subtitles='{a}':fontsdir='{f}'", "-ss", "0.8", "-frames:v", "1", str(saida)],
-            capture_output=True, text=True)
+            [
+                "ffmpeg",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                f"color=c=0x5a6470:s=1080x1920:r=30:d={duracao}",
+                "-vf",
+                f"subtitles='{a}':fontsdir='{f}'",
+                "-ss",
+                "0.8",
+                "-frames:v",
+                "1",
+                str(saida),
+            ],
+            capture_output=True,
+            text=True,
+        )
         return r, saida
 
     def test_cada_animacao_gera_um_ass_que_o_ffmpeg_aceita(self):
         palavras_teste = falar("Venha conhecer o Argo 2022 hoje", pausa=0.1)
         for nome in contexto.ANIMACOES_TODAS:
             for intensidade in (0, 1, 2):
-                plano = [{"palavras": palavras_teste, "assunto": "neutro", "animacao": nome,
-                          "intensidade": intensidade, "destaque": 0, "direcao": 1, "ordem": 0, "frase": 0}]
+                plano = [
+                    {
+                        "palavras": palavras_teste,
+                        "assunto": "neutro",
+                        "animacao": nome,
+                        "intensidade": intensidade,
+                        "destaque": 0,
+                        "direcao": 1,
+                        "ordem": 0,
+                        "frase": 0,
+                    }
+                ]
                 ass = self.pasta / f"{nome}{intensidade}.ass"
                 with unittest.mock.patch.object(contexto, "planejar", return_value=plano):
                     legendas.gerar_ass(palavras_teste, 4.0, ass, render.FONT, "X")
@@ -316,7 +357,9 @@ class TestAssRenderiza(unittest.TestCase):
         for brilho, texto in zip(brilhos, textos):
             self.assertEqual(brilho.split(",")[1:3], texto.split(",")[1:3])
             self.assertEqual(re.findall(r"\\1c(&H[0-9A-F]+&)", brilho), re.findall(r"\\1c(&H[0-9A-F]+&)", texto))
-            self.assertEqual(re.findall(r"\\(?:pos|move)\([^)]*\)", brilho), re.findall(r"\\(?:pos|move)\([^)]*\)", texto))
+            self.assertEqual(
+                re.findall(r"\\(?:pos|move)\([^)]*\)", brilho), re.findall(r"\\(?:pos|move)\([^)]*\)", texto)
+            )
         self.assertFalse(any("\\bord" in linha for linha in linhas))
 
     def test_gerar_ass_do_texto_completo(self):
@@ -341,8 +384,9 @@ class TestTarjas(unittest.TestCase):
         self.assertIn(animacao_tarjas.escolher("QUALQUER"), animacao_tarjas.PREDEFINICOES)
         with unittest.mock.patch.dict("os.environ", {"SOUL_TARJAS": "subida"}):
             self.assertEqual(animacao_tarjas.escolher("X"), "subida")
-        self.assertGreater(len({animacao_tarjas.escolher(n) for n in
-                                ("A", "B", "C", "D", "E", "F", "G", "H", "I", "J")}), 1)
+        self.assertGreater(
+            len({animacao_tarjas.escolher(n) for n in ("A", "B", "C", "D", "E", "F", "G", "H", "I", "J")}), 1
+        )
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg ausente")
     def test_cada_predefinicao_roda_no_ffmpeg_e_aparece_no_meio(self):
@@ -360,11 +404,37 @@ class TestTarjas(unittest.TestCase):
             fc.append(f"[base][{entrada}]overlay=x='{f['x']}':y='{f['y']}':eval=frame:shortest=1[v]")
             saida = pasta / f"{nome}.png"
             r = subprocess.run(
-                ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-                 "-f", "lavfi", "-i", "color=c=black:s=1080x1920:r=30:d=4",
-                 "-loop", "1", "-framerate", "30", "-t", "4", "-i", str(png),
-                 "-filter_complex", ";".join(fc), "-map", "[v]", "-ss", "1.5", "-frames:v", "1", str(saida)],
-                capture_output=True, text=True)
+                [
+                    "ffmpeg",
+                    "-hide_banner",
+                    "-loglevel",
+                    "error",
+                    "-y",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=c=black:s=1080x1920:r=30:d=4",
+                    "-loop",
+                    "1",
+                    "-framerate",
+                    "30",
+                    "-t",
+                    "4",
+                    "-i",
+                    str(png),
+                    "-filter_complex",
+                    ";".join(fc),
+                    "-map",
+                    "[v]",
+                    "-ss",
+                    "1.5",
+                    "-frames:v",
+                    "1",
+                    str(saida),
+                ],
+                capture_output=True,
+                text=True,
+            )
             self.assertEqual(r.returncode, 0, f"{nome}: {r.stderr[:300]}")
             # A flutuação mantém a tarja próxima da posição de composição.
             brancos = render.Image.open(saida).convert("L").point(lambda v: 255 if v > 200 else 0).getbbox()
