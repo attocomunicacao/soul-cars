@@ -1,5 +1,6 @@
 /**
  * Configurações › Conexões e dados (vindas do Soul APP): token do uTalk (CRM) e do Meta Ads,
+ * link do bot modelo do uTalk (duplicado para cada carro pela ficha),
  * importação do Soul APP, preferências do CRM · Leads (janela, intervalo, aviso de lead novo
  * e o papel de cada etiqueta no Kanban) e alertas do Meta Ads. Os tokens vão direto para o
  * main, que os cifra; a interface nunca recebe um token de volta.
@@ -12,6 +13,7 @@ import type {
 } from "../../../../shared/crm-leads";
 import type { ConfigMeta } from "../../../../shared/meta-ads";
 import { invoke } from "../../lib/desktop-bridge";
+import { lerBotModelo, salvarBotModelo } from "../../lib/utalk-bots";
 import { WhatsappSettings } from "./WhatsappSettings";
 
 type DadosLeads = {
@@ -40,6 +42,8 @@ export function ConnectionsSettings() {
   const [cfgMeta, setCfgMeta] = useState<ConfigMeta | null>(null);
   const [tokenUtalk, setTokenUtalk] = useState("");
   const [tokenMeta, setTokenMeta] = useState("");
+  const [botModelo, setBotModelo] = useState<string | null>(null);
+  const [linkModelo, setLinkModelo] = useState("");
   const [conta, setConta] = useState("");
   const [aviso, setAviso] = useState<{
     tom: "ok" | "erro";
@@ -68,6 +72,9 @@ export function ConnectionsSettings() {
     invoke<ConfigMeta>("meta_config_ler")
       .then(setCfgMeta)
       .catch(() => setCfgMeta(null));
+    lerBotModelo()
+      .then(setBotModelo)
+      .catch(() => setBotModelo(null));
   }, [recarregar]);
 
   /** Roda uma ação; se ela devolver um aviso próprio (importação, teste), ele vale no lugar de `ok`. */
@@ -112,7 +119,8 @@ export function ConnectionsSettings() {
         <p>
           Os painéis de Leads, Campanhas e Funil leem o uTalk e o Meta Ads. Os
           tokens ficam só neste computador, cifrados pelo Windows, e o app só
-          lê: nada muda no CRM nem nas campanhas.
+          lê: nada muda no CRM nem nas campanhas, exceto os bots do uTalk que
+          você cria pelo botão da ficha.
         </p>
         {soulApp && (
           <div className="notice com-fechar">
@@ -186,6 +194,52 @@ export function ConnectionsSettings() {
                 Remover
               </button>
             )}
+          </div>
+        </div>
+        <div className="conexao">
+          <div className="conexao-topo">
+            <b>Bots do uTalk</b>
+            <span className={`pilula ${botModelo ? "ok" : ""}`}>
+              <i />
+              {botModelo ? "Bot modelo cadastrado" : "Sem bot modelo"}
+            </span>
+          </div>
+          <p>
+            O botão “Preparar bot no uTalk” da ficha duplica este bot para cada
+            carro e o liga no PRIMEIRO CONTATO. Ele usa o login da aba
+            Atendimento (não o token).
+          </p>
+          <div className="campo-com-botao">
+            <label>
+              Link do bot modelo (editor do bot no uTalk)
+              <input
+                type="url"
+                value={linkModelo}
+                placeholder={
+                  botModelo
+                    ? `…/settings/bots/editor/${botModelo}`
+                    : "https://app-utalk.umbler.com/settings/bots/editor/…"
+                }
+                onChange={(e) => setLinkModelo(e.target.value)}
+              />
+            </label>
+            <button
+              className="primary"
+              disabled={ocupado || !linkModelo.trim()}
+              onClick={() =>
+                fazer(async () => {
+                  const r = await salvarBotModelo(linkModelo);
+                  setLinkModelo("");
+                  setBotModelo(r.id);
+                  return {
+                    tom: "ok",
+                    texto: `Bot modelo "${r.titulo}" salvo: ${r.passos} passos reconhecidos, ${r.fotos} foto(s) no envio de fotos.`,
+                  };
+                }, "Bot modelo salvo.")
+              }
+            >
+              Salvar e testar
+            </button>
           </div>
         </div>
         <div className="conexao">
