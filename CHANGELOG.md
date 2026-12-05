@@ -2,6 +2,16 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · versões em [SemVer](https://semver.org/lang/pt-BR/). Cada seção `## [x.y.z]` vira as notas da versão exibidas no Soul Cars Launcher.
 
+## [1.9.0]
+
+Criativos para os Stories anunciando a situação do carro.
+
+- **03 · Disponível e 04 · Vendido**: duas novas abas no editor de criativos, em 1080 × 1920 (9:16). Três fotos reais do carro empilhadas, fitas cruzadas verdes ("DISPONÍVEL") ou vermelhas ("VENDIDO"), o símbolo da loja, o título em duas linhas (branco e a cor da situação), a linha do veículo, o preço (só no Disponível) e o selo com ✓ ou carrinho.
+- **Fotos escolhidas no painel**: por padrão as fotos 2, 1 e 6 da pasta FOTOS, de cima para baixo (originais, com o fundo da loja). Cada faixa tem o número da foto e o enquadramento vertical, salvos por veículo.
+- **Atualizar criativo**: botão no painel dos Stories que lê de novo as fotos da pasta e volta à ordem padrão, para o carro que guardou uma ordem antiga ou teve as fotos renomeadas.
+- **Textos que sempre cabem**: título e preço reduzem até caber; a linha do veículo quebra em duas linhas quando é longa.
+- Baixar grava `<carro>-stories-disponivel.png` e `<carro>-stories-vendido.png` na pasta CRIATIVO. O pacote da publicação continua com Tráfego Pago e Carrossel.
+
 ## [1.8.0]
 
 Carrossel no padrão da peça de referência, com o carro fotografado em estúdio branco.

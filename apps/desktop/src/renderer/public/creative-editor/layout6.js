@@ -470,17 +470,6 @@ window.Layout6 = (() => {
     studioFrame = requestAnimationFrame(sync);
   });
 
-  /** Versão + câmbio sem repetir o câmbio: tira as siglas (AT, MT, AUT) quando o câmbio
-   *  vai por extenso e não repete a palavra se a versão já a traz. */
-  function versaoSemRepetir(versao, cambio) {
-    const v = versao.toUpperCase().trim();
-    const c = cambio.toUpperCase().trim();
-    if (!c) return v;
-    const normal = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
-    const limpa = v.split(/\s+/).filter((t) => t && !/^(AT|MT|AUT\.?)$/.test(t)).join(' ');
-    return normal(limpa).includes(normal(c)) ? limpa : `${limpa} ${c}`.trim();
-  }
-
   const texto = (seletor, valor) => {
     const el = root.querySelector(seletor);
     (el.querySelector('.v-it') ?? el).textContent = valor;
@@ -531,7 +520,7 @@ window.Layout6 = (() => {
     const ano = value('ano').replace(/^ANO\s*/i, '');
     texto('.v-model', window.Layouts?.model?.() || titulo);
     texto('.v-year', ano);
-    texto('.v-version', versaoSemRepetir(value('subtitulo'), value('terceiro-titulo')));
+    texto('.v-version', window.Layouts.versao(value('subtitulo'), value('terceiro-titulo')));
 
     const diferencial = value('v-diferencial').toUpperCase();
     const extra = root.querySelector('.v-extra');

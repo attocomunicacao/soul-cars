@@ -53,8 +53,9 @@ Caminhos relativos a `apps/desktop/src/`.
 | Ficha técnica da web | `lib/web-specs-cache.ts`; engine `specs/web_lookup.py`, `carros_na_web.py`, `ficha_completa.py` |
 | DES.md e blocos de anúncio | `lib/description-generator.ts`, `shared/des-md.ts`, `shared/publication.ts`, fixture `apps/desktop/tests/fixtures/DES.md` |
 | Produção (fotos, recorte, vídeo) | `pages/vehicle/production/*`, `lib/production-status.ts`, `lib/vehicle-files.ts`, `main/studio/files.ts`, `main/studio/models.ts`; engine `media/*`, `video/*` |
-| Editor de criativos | `pages/vehicle/creatives/Creatives.tsx`; `renderer/public/creative-editor/` (`layout4.*`, `layout6.*`, `shadow.js`, `original-floor.js`, `workbench.*`, `app-bridge.js`, `flow-bridge.js`) |
+| Editor de criativos | `pages/vehicle/creatives/Creatives.tsx`; `renderer/public/creative-editor/` (`layout4.*`, `layout6.*`, `story.*`, `shadow.js`, `original-floor.js`, `workbench.*`, `app-bridge.js`, `flow-bridge.js`) |
 | Estúdio do Carrossel (peças `FOTOS/ESTUDIO/<n>.png`) | engine `studio/*` (`pipeline.py` orquestra; um motor por arquivo; bancada `python -m studio.cli`), método `estudio_carrossel`; `lib/production-status.ts` (`gerarEstudio`), `lib/vehicle-files.ts` (`carregarFotosVitrine`) |
+| Stories 03 · Disponível e 04 · Vendido (Layouts 07 e 08, 1080 × 1920) | `creative-editor/story.{js,css}` (fotos originais da pasta, padrão 2 · 1 · 6), `lib/vehicle-files.ts` (`carregarFotosStories`), prévia `npm run stories:preview -w apps/desktop` |
 | Carrossel (Layout 06, 1080 × 1440) | `creative-editor/layout6.{js,css}`, prévia `npm run carousel:preview -w apps/desktop`; skill `/carrossel` (especificação da peça de referência) |
 | Pronto para anunciar / pausa | `shared/ad-readiness.ts`, `pages/vehicle/ready-to-advertise/*`, `pages/inventory/AdPauseAlerts.tsx`, `shared/ad-ai-prompt.ts` |
 | Relatórios Meta Ads (XLSX) | `pages/vehicle/publication/AdsReports.tsx`, `lib/ads-reports.ts`, `lib/xlsx.ts` |
