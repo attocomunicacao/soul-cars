@@ -21,6 +21,7 @@ import {
   idDoBotDoLink,
   ligadoNoPrimeiroContato,
   localizarPassos,
+  MAX_FOTOS_BOT,
   mensagemPronta,
   mesmoNome,
   nomesDoBot,
@@ -81,6 +82,8 @@ export type PreviaBot = {
   etiqueta: string;
   etiquetaExiste: boolean;
   fotos: string[];
+  /** Fotos numeradas além do limite do uTalk (MAX_FOTOS_BOT): não vão no bot. */
+  fotosDeFora: string[];
   texto: string;
   /** Frase do anúncio que o PRIMEIRO CONTATO reconhece ("Olá! tenho interesse: …"). */
   frase: string;
@@ -268,7 +271,10 @@ export function criarBotsUtalk(deps: DepsBotsUtalk) {
       pendencias.push(
         'Falta o texto do carro: gere o DES.md na Ficha (bloco "MENSAGEM PARA O WHATSAPP").',
       );
-    const fotos = v.pasta ? deps.fotos(v.pasta) : [];
+    const todasAsFotos = v.pasta ? deps.fotos(v.pasta) : [];
+    // O passo de arquivos do uTalk aceita no máximo 10: vão as primeiras, na ordem da pasta.
+    const fotos = todasAsFotos.slice(0, MAX_FOTOS_BOT);
+    const fotosDeFora = todasAsFotos.slice(MAX_FOTOS_BOT);
     if (!v.pasta) pendencias.push("Vincule a pasta do veículo na Produção.");
     else if (!fotos.length)
       pendencias.push("Não há fotos numeradas (1.jpg, 2.jpg…) na pasta FOTOS.");
@@ -303,7 +309,17 @@ export function criarBotsUtalk(deps: DepsBotsUtalk) {
       contexto = { org, modelo, etiquetas, bots, primeiro };
     }
     const frase = fraseDoVeiculo(v, titulo);
-    return { v, titulo, gatilho, texto, frase, fotos, pendencias, contexto };
+    return {
+      v,
+      titulo,
+      gatilho,
+      texto,
+      frase,
+      fotos,
+      fotosDeFora,
+      pendencias,
+      contexto,
+    };
   }
 
   /** Prévia do bot do veículo (nada é criado). */
@@ -320,6 +336,7 @@ export function criarBotsUtalk(deps: DepsBotsUtalk) {
         mesmoNome(e.name, p.gatilho),
       ),
       fotos: p.fotos.map(nomeDoArquivo),
+      fotosDeFora: p.fotosDeFora.map(nomeDoArquivo),
       texto: p.texto,
       frase: p.frase,
       pendencias: p.pendencias,

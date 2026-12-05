@@ -10,7 +10,7 @@ O app faz as duas partes pela ficha do veículo: **Publicação › Bot do uTalk
 2. Na ficha, o app monta a prévia:
    - **Título**: nome comercial + ano, por exemplo "Volkswagen Saveiro 2022".
    - **Gatilho manual e etiqueta do carro**: modelo sem a marca + ano, por exemplo "Saveiro 2022". Os dois campos são editáveis.
-   - **Fotos**: todas as fotos numeradas da pasta `FOTOS` (1.jpg, 2.jpg…).
+   - **Fotos**: as fotos numeradas da pasta `FOTOS` (1.jpg, 2.jpg…), no máximo 10 (limite do uTalk por passo; as demais ficam de fora e a prévia avisa).
    - **Texto**: o bloco "MENSAGEM PARA O WHATSAPP" do DES.md.
    - **Frase no PRIMEIRO CONTATO**: o bloco "MENSAGEM PRONTA" do DES.md. É a mesma frase que o anúncio manda ao abrir a conversa.
 3. Ao confirmar, o app:
@@ -20,6 +20,7 @@ O app faz as duas partes pela ficha do veículo: **Publicação › Bot do uTalk
    - **liga no PRIMEIRO CONTATO**: acrescenta um passo "Iniciar bot" que dispara o bot novo e põe a frase no passo Regex, **antes** da opção final `.*`, que pega qualquer outra mensagem.
 
    Ficam iguais ao modelo a saudação, as esperas, o endereço, o áudio e as etiquetas fixas (ex.: "1 CALL").
+
 4. O registro fica na tabela `utalk_bots` do `soul.db`, um por veículo. A ficha mostra se o bot está ligado no PRIMEIRO CONTATO e oferece **Abrir no uTalk**. Quando a ligação falha ou foi desfeita, aparece **Ligar no PRIMEIRO CONTATO**.
 
 ## Carro vendido
@@ -48,17 +49,17 @@ O editor de bots usa uma **API interna** do uTalk, `https://app-utalk.umbler.com
 
 Chamadas usadas (`organizationId` = organização do login, de `GET members/me/`):
 
-| Método | Caminho | Uso |
-|---|---|---|
-| GET | `members/me/` | Organização do login |
-| GET | `bots/{id}/?organizationId` | Bot completo: `{ bot: { title, manualTriggers, steps[] … } }` |
-| GET | `bots/?organizationId&Skip&Take` | Lista de bots (`{ items }`, sem os passos) |
-| GET | `tags/?organizationId&Skip&Take` | Etiquetas (`{ items: [{ id, name, emoji, color }] }`) |
-| POST | `tags/` | `{ Name, Emoji, Color, Description, OrganizationId, GroupIds }` |
-| POST | `organization-files/` | Multipart: `File` + `OrganizationId`; devolve `{ id }` |
-| POST | `bots/flowchart/` | Cria o bot (é o "Duplicar" do editor) |
-| PUT | `bots/flowchart/{id}/?organizationId` | Salva o bot inteiro (usado no PRIMEIRO CONTATO) |
-| DELETE | `bots/{id}/?organizationId` | Apaga o bot (sem corpo; devolve o bot apagado) |
+| Método | Caminho                               | Uso                                                             |
+| ------ | ------------------------------------- | --------------------------------------------------------------- |
+| GET    | `members/me/`                         | Organização do login                                            |
+| GET    | `bots/{id}/?organizationId`           | Bot completo: `{ bot: { title, manualTriggers, steps[] … } }`   |
+| GET    | `bots/?organizationId&Skip&Take`      | Lista de bots (`{ items }`, sem os passos)                      |
+| GET    | `tags/?organizationId&Skip&Take`      | Etiquetas (`{ items: [{ id, name, emoji, color }] }`)           |
+| POST   | `tags/`                               | `{ Name, Emoji, Color, Description, OrganizationId, GroupIds }` |
+| POST   | `organization-files/`                 | Multipart: `File` + `OrganizationId`; devolve `{ id }`          |
+| POST   | `bots/flowchart/`                     | Cria o bot (é o "Duplicar" do editor)                           |
+| PUT    | `bots/flowchart/{id}/?organizationId` | Salva o bot inteiro (usado no PRIMEIRO CONTATO)                 |
+| DELETE | `bots/{id}/?organizationId`           | Apaga o bot (sem corpo; devolve o bot apagado)                  |
 
 ### Formato do bot
 
@@ -83,7 +84,7 @@ O app acha o bot pelo título "PRIMEIRO CONTATO".
 - O `FlowchartBotChatStartedEventModel` segue para um `RegexStepModel`. Cada item de `options` tem a forma `{ target: "Content", pattern, stepId }`. O último item é o resto: `pattern: ".*"`.
 - Cada carro tem um `StartManualEntryActionModel` com estes campos: `{ botId, manualEventId: <id do início do bot do carro>, initialData: {}, schedule: null, nextStepId: null, channelId: null, parallel: false }`.
 - O padrão gravado segue o editor atual: `(?s)` + a frase, com os caracteres especiais de regex escapados.
-- O id do passo novo tem 16 caracteres de `A-Z a-z 0-9 _ -` e é gerado pelo app, como faz o editor.
+- Os ids (passos, bots, etiquetas, arquivos) são ObjectIds do MongoDB em base64url (16 caracteres; os 4 primeiros bytes são a data de criação). O app gera o id do passo novo nesse formato; texto aleatório é recusado pelo servidor com erro 400 (`$.Steps[n].Options[m].StepId`).
 
 Se o uTalk mudar o formato, a prévia mostra um erro "… mudou: …". Ajuste `shared/utalk-bot.ts` e as fixtures fictícias `apps/desktop/tests/fixtures/utalk-bot-modelo.json` e `utalk-primeiro-contato.json`.
 

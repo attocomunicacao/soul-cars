@@ -191,6 +191,9 @@ export function textoWhatsApp(desMd: string | null | undefined) {
   );
 }
 
+/** Máximo de arquivos que o uTalk aceita num passo de envio de arquivos do bot (acima disso, erro 400). */
+export const MAX_FOTOS_BOT = 10;
+
 /** Foto numerada da pasta FOTOS (1.jpg, 2.jpeg, 10.png…): as que vão no bot. */
 export const ehFotoNumerada = (nome: string) =>
   /^\d+\.(jpe?g|png|webp)$/i.test(nome.trim());
@@ -296,14 +299,31 @@ export function padraoDaFrase(frase: string) {
   return "(?s)" + frase.trim().replace(/[\\^$.|?*+()[\]{}]/g, "\\$&");
 }
 
-/** Id novo de passo, no formato do editor (16 caracteres de A-Z, a-z, 0-9, "_" e "-"). */
-export function novoIdDePasso(aleatorio: () => number = Math.random) {
-  const alfabeto =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
-  return Array.from(
-    { length: 16 },
-    () => alfabeto[Math.floor(aleatorio() * alfabeto.length)],
-  ).join("");
+let contadorDeIds = Math.floor(Math.random() * 0xffffff);
+
+/**
+ * Id novo de passo no formato do uTalk: um ObjectId do MongoDB (4 bytes de data em segundos,
+ * 5 aleatórios e 3 de contador) em base64url, 16 caracteres. O servidor converte o id para
+ * ObjectId; texto aleatório que não segue esse formato é recusado com erro 400.
+ */
+export function novoIdDePasso(
+  aleatorio: () => number = Math.random,
+  agora: number = Date.now(),
+) {
+  const bytes = new Uint8Array(12);
+  const segundos = Math.floor(agora / 1000);
+  bytes[0] = (segundos >>> 24) & 0xff;
+  bytes[1] = (segundos >>> 16) & 0xff;
+  bytes[2] = (segundos >>> 8) & 0xff;
+  bytes[3] = segundos & 0xff;
+  for (let i = 4; i < 9; i++) bytes[i] = Math.floor(aleatorio() * 256) & 0xff;
+  contadorDeIds = (contadorDeIds + 1) & 0xffffff;
+  bytes[9] = (contadorDeIds >>> 16) & 0xff;
+  bytes[10] = (contadorDeIds >>> 8) & 0xff;
+  bytes[11] = contadorDeIds & 0xff;
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_");
 }
 
 const ehResto = (padrao: string) =>

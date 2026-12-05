@@ -257,6 +257,17 @@ describe("PRIMEIRO CONTATO", () => {
       "(?s)Olá! tenho interesse: HB20",
     );
     expect(novoIdDePasso()).toMatch(/^[A-Za-z0-9_-]{16}$/);
+    // ObjectId em base64url com a data no começo, como os ids reais do uTalk.
+    const agora = Date.UTC(2026, 11, 5, 19, 5, 49);
+    const id = novoIdDePasso(() => 0.5, agora);
+    const bytes = Uint8Array.from(
+      atob(id.replace(/-/g, "+").replace(/_/g, "/")),
+      (c) => c.charCodeAt(0),
+    );
+    expect(bytes.length).toBe(12);
+    expect(new DataView(bytes.buffer).getUint32(0) * 1000).toBe(agora);
+    expect(id.startsWith("axRgj")).toBe(true);
+    expect(novoIdDePasso(() => 0.5, agora)).not.toBe(id);
   });
   it("tira a frase e o passo do bot do carro e mantém o resto", () => {
     const c = corpoSemLigacao(primeiro(), "BotAntigo00001")!;

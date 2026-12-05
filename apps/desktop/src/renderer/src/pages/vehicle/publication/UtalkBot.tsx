@@ -229,6 +229,8 @@ export function UtalkBot({
               ? "já existe e será reaproveitada"
               : "será criada"}
             . {previa.fotos.length} foto(s): {previa.fotos.join(", ")}.
+            {previa.fotosDeFora.length > 0 &&
+              ` O uTalk aceita no máximo ${previa.fotos.length} fotos por bot; ficam de fora: ${previa.fotosDeFora.join(", ")}.`}
           </p>
           <p>
             Frase no PRIMEIRO CONTATO: <b>{previa.frase}</b>

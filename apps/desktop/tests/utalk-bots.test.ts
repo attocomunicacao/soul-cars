@@ -141,6 +141,20 @@ describe("prévia do bot", () => {
     expect(escritas(u.chamadas)).toEqual([]);
   });
 
+  it("leva só as 10 primeiras fotos (limite do uTalk) e mostra as que ficam de fora", async () => {
+    const u = utalkFalso();
+    const { bots } = servico(u.buscar, {
+      fotos: () =>
+        Array.from({ length: 12 }, (_, i) => `C:/p/FOTOS/${i + 1}.jpg`),
+    });
+    const p = await bots.previa(7);
+    expect(p.fotos).toEqual(
+      Array.from({ length: 10 }, (_, i) => `${i + 1}.jpg`),
+    );
+    expect(p.fotosDeFora).toEqual(["11.jpg", "12.jpg"]);
+    expect(p.pendencias).toEqual([]);
+  });
+
   it("lista o que falta: modelo, texto e fotos", async () => {
     const { bots } = servico(utalkFalso().buscar, {
       modeloId: () => null,
