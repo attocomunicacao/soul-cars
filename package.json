@@ -62,5 +62,10 @@
     "esbuild@0.25.12": true,
     "esbuild@0.28.2": true,
     "electron-winstaller@5.4.0": true
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2",
+    "ws": "^8.23.1",
+    "tar": "^8.1.0"
   }
 }

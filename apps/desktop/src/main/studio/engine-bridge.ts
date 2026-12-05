@@ -328,7 +328,7 @@ export function reiniciarMotor() {
  */
 type VideoPronto = { caminho: string; segundos: number };
 
-/** Um vídeo por vez: o render e a versão leve disputam CPU e disco (16 GB, sem GPU). */
+/** Um vídeo por vez: o render pesa em CPU e disco (16 GB, sem GPU). */
 let videoEmAndamento = false;
 let processoVideo: ChildProcess | null = null;
 let videoCancelado = false;
@@ -430,12 +430,4 @@ export function gerarVideo(
     [args.pasta, args.veiculo, args.motor, args.preco],
     emitir,
   );
-}
-
-/** Versão leve para anúncio: recodifica o VIDEO_*.mp4 em ANUNCIO/ (apps/engine/video/light_export.py). */
-export function gerarVideoLeve(
-  args: { pasta: string },
-  emitir: Emitir,
-): Promise<VideoPronto> {
-  return executarVideo("light_export.py", [args.pasta], emitir);
 }

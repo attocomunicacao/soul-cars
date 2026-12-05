@@ -11,6 +11,8 @@ Anúncios registrados ficam na tabela `anuncios` (migração 7) e entram no back
 
 Entrada por pasta sincronizada: a pasta escolhida fica no banco (`config`, chave `entrada_pasta`) e o registro do que foi copiado, pendente ou com aviso fica na tabela `entrada_arquivos` (migração 6). A pasta da nuvem em si não faz parte do backup do app; os arquivos copiados ficam na pasta do veículo no ESTOQUE.
 
+Google Drive (Configurações › Google Drive): o Drive é só canal de download e de distribuição. O app trabalha sempre no `<raizDados>\ESTOQUE`; a pasta do Drive para Desktop fica em `drivePasta` no `config.json`. Ao abrir, o app baixa o que é novo ou mudou. A tabela `drive_arquivos` do `soul.db` guarda a última versão em comum de cada arquivo: se só o Drive mudou, o local é substituído; se os dois mudaram, o local fica e a versão do Drive vai para `<raizDados>\.sync-conflitos`; o que sumiu do Drive é movido para lá, nunca apagado. Na primeira sincronização com arquivos diferentes vale o Drive e a cópia local antiga é guardada. Só o computador marcado como distribuidor (`driveDistribuidor`) envia, sempre com prévia; o que ele remove ou substitui em conflito vai para `_REMOVIDOS` no Drive. Essa marca não é controle de acesso: dê permissão de leitor aos demais no próprio Drive. Os campos editados de cada veículo viajam no arquivo `.soul-veiculo.json` da pasta (vale o registro mais recente). Os backups do `soul.db` continuam locais.
+
 `dados/bndv_vendas.csv` é entrada financeira do Estoque.
 ## Importação antiga
 

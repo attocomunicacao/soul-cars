@@ -117,6 +117,36 @@ export function removerAnuncio(db: DatabaseSync, id: number) {
   db.prepare("DELETE FROM anuncios WHERE id = ?").run(id);
 }
 
+// ------------------------------------------------------------- bots do uTalk
+/** Bot do uTalk criado pelo app para o veículo (null se ainda não houver). */
+export function obterBotUtalk(db: DatabaseSync, veiculoId: number) {
+  return (
+    todas(db, "SELECT * FROM utalk_bots WHERE veiculo_id = ?", veiculoId)[0] ??
+    null
+  );
+}
+
+/** Guarda (ou substitui) o bot do uTalk do veículo. */
+export function registrarBotUtalk(
+  db: DatabaseSync,
+  b: {
+    veiculo_id: number;
+    bot_id: string;
+    etiqueta_id: string;
+    titulo: string;
+    gatilho: string;
+  },
+) {
+  db.prepare(
+    `INSERT OR REPLACE INTO utalk_bots (veiculo_id, bot_id, etiqueta_id, titulo, gatilho) VALUES (?, ?, ?, ?, ?)`,
+  ).run(b.veiculo_id, b.bot_id, b.etiqueta_id, b.titulo, b.gatilho);
+}
+
+/** Esquece o bot do uTalk do veículo (depois de apagado no uTalk). */
+export function removerBotUtalk(db: DatabaseSync, veiculoId: number) {
+  db.prepare("DELETE FROM utalk_bots WHERE veiculo_id = ?").run(veiculoId);
+}
+
 // ------------------------------------------------------------- configuração
 export function obterConfig(db: DatabaseSync, chave: string) {
   const linha = db

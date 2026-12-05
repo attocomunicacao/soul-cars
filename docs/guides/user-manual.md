@@ -11,7 +11,7 @@ flowchart TD
     C --> D[2. Equipe envia fotos, vídeo e documento<br/>pela pasta do Drive]
     D --> E[3. Entrada copia tudo<br/>para a pasta do carro]
     E --> F[4. Ficha: ler CRLV, ficha técnica, DES.md]
-    F --> G[5. Produção: fotos, recorte, vídeo, versão leve]
+    F --> G[5. Produção: fotos, recorte, vídeo]
     G --> H[6. Criativos: exportar as artes]
     H --> I[7. Pronto para anunciar:<br/>checklist e cartão da campanha]
     I --> J[8. Você cria e ativa o anúncio<br/>no Gerenciador da Meta]
@@ -89,8 +89,8 @@ Em **Estoque**, clique em **Abrir ficha →** no veículo.
 Aba **Produção** (a primeira ao abrir o carro). A tela atualiza a cada 5 segundos; use **Verificar documento / fotos / vídeo** para forçar.
 
 - **Fotos:** arraste para mudar a posição ou use as setas. **Recortar imagens 1, 2 e 4** (as do carrossel) tira o fundo das três em sequência: leva uns 20 a 30 segundos por imagem (cerca de 1 minuto e meio no total) e mostra o andamento; antes, renomeie as fotos pela ordem do painel. **Sugerir ordem das fotos** (opcional, usa o motor). **Renomear pela ordem do painel** aplica 1, 2, 3… sem sobrescrever originais.
-- **Vídeo:** deixe **um único** vídeo bruto em `PROJETO`, `VIDEO` ou na raiz da pasta. Clique em **Editor Mágico** para gerar `VIDEO_<MARCA>.mp4` com tarjas, legendas e trilha. **O app não traz música:** coloque a sua em `%APPDATA%/soul-cars-app/trilha/TRILHA.flac` (vale para todos os carros) ou em `PROJETO/ASSETS/TRILHA.*` do carro. Sem trilha, o vídeo sai só com a voz. Use só música que você possa usar em anúncios.
-- **Versão leve para anúncio:** **Gerar versão leve para anúncio** cria `ANUNCIO/ANUNCIO_<MARCA>.mp4` (cerca de 10 Mbps; meta: abaixo de 100 MB). O vídeo original não muda. Só um vídeo é gerado por vez.
+- **Vídeo:** deixe **um único** vídeo bruto em `PROJETO`, `VIDEO` ou na raiz da pasta. Clique em **Editor Mágico** para gerar `VIDEO_<MARCA>.mp4` com tarjas, legendas e trilha. A trilha padrão é **"Festival" (Topher Mohr e Alex Elena)**, que já vem com o app. Para usar outra música em um carro, coloque-a em `PROJETO/ASSETS/TRILHA.*` (wav, flac ou mp3). Use só música que você possa usar em anúncios.
+- **Um arquivo para todos os destinos:** o `VIDEO_<MARCA>.mp4` sai em H.264 a até 20 Mbps (1080x1920, 59,94 fps, áudio AAC 192 kbps) e serve para Instagram, Meta Ads, YouTube e Mercado Livre. Em vídeos acima de cerca de 100 s a taxa cai sozinha para o arquivo ficar abaixo de 260 MB (o Mercado Livre aceita até 280 MB). Só um vídeo é gerado por vez.
 
 ## Etapa 5: Criativos
 
@@ -100,7 +100,7 @@ Aba **Criativos**: ajuste os layouts (4 e 6), sombra e piso, e **exporte** os PN
 
 Aba **Pronto para anunciar**.
 
-1. **Checklist:** documento lido, fotos numeradas sem buracos, vídeo gerado, versão leve, `DES.md` e criativo de foto. Cada pendência tem um botão **Resolver** que leva à aba certa.
+1. **Checklist:** documento lido, fotos numeradas sem buracos, vídeo gerado, `DES.md` e criativo de foto. Cada pendência tem um botão **Resolver** que leva à aba certa.
 2. **Cartão da campanha:** nome (com prefixo `[VENDA]`), os 5 textos principais, 5 títulos, 5 descrições, mensagens do WhatsApp e os arquivos exatos, com **Copiar** e **Abrir pasta**.
 3. No **Gerenciador de Anúncios da Meta**, duplique a campanha modelo (vendas, WhatsApp, 28 a 60 anos, raio de 15 km, SP, R$ 15 por dia), cole os textos e troque os arquivos. **Você ativa.**
 4. Volte ao app e clique em **Registrar anúncio criado** (guarda data e nome da campanha).
@@ -143,6 +143,6 @@ Em **Estoque › Abrir relatório completo**, o botão **PDF** gera o relatório
 
 ## Onde fica cada coisa
 
-- Pasta de cada carro: `ESTOQUE/<ID>_<MARCA>_<MODELO>_<PLACA>/` → `INFO.md`, `DOC.pdf`, `DOC.md`, `DES.md`, `FOTOS/`, `VIDEO/`, `CRIATIVO/`, `ANUNCIO/`.
+- Pasta de cada carro: `ESTOQUE/<ID>_<MARCA>_<MODELO>_<PLACA>/` → `INFO.md`, `DOC.pdf`, `DOC.md`, `DES.md`, `FOTOS/`, `VIDEO/`, `CRIATIVO/`.
 - Banco e backups: `%APPDATA%\soul-cars-app\` (backup diário automático do banco).
 - **Faça também cópia da pasta de dados da loja** (ESTOQUE e dados) em outro disco ou na nuvem: ela não vai para o GitHub.
