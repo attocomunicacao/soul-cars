@@ -91,7 +91,7 @@ Regras puras (sem Electron, testáveis) ficam em `src/shared/` ou em arquivos do
 - **Pastas e arquivos com nome em inglês** (padrão americano). Identificadores, comentários, mensagens ao usuário, commits e PRs em português.
 - Todo arquivo de código começa com um cabeçalho explicando a responsabilidade dele; funções exportadas têm comentário do que fazem.
 - Preserve as duas interfaces principais: Estoque primeiro e Studio segundo.
-- O repositório não guarda nenhum arquivo de veículo. Dados reais ficam na raiz de dados escolhida no app (fora do projeto); `dados-loja/` fica dentro da raiz do projeto e continua no `.gitignore`. Nunca versione mídia, documentos, bancos, CSVs, sessões ou dados reais; prints e testes usam dados fictícios.
+- O repositório não guarda nenhum arquivo de veículo. Dados reais ficam na raiz de dados escolhida no app (fora do projeto); `dados-loja/` fica dentro da raiz do projeto e continua no `.gitignore`; `ads/` (relatórios Meta Ads em Python, com instruções próprias em `ads/CLAUDE.md`) também é local e fica fora do git. Nunca versione mídia, documentos, bancos, CSVs, sessões ou dados reais; prints e testes usam dados fictícios.
 - Não coloque caminhos pessoais, documentos reais, senhas ou tokens no código.
 - Electron main controla disco, banco e processos; renderer usa a ponte preload.
 - Migrações de banco distribuídas são imutáveis; acrescente uma nova versão (vale para `soul.db` e `soul-ia.db`).
