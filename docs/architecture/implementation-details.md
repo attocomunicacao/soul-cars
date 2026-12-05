@@ -28,7 +28,7 @@ As pastas FOTO/FOTOS são reconhecidas sem distinguir maiúsculas. A listagem de
 | Documento pronto | A verificação reconhece qualquer PDF da raiz; não comprova extração correta do CRLV. |
 | Recorte pronto | A verificação por nome/extensão não comprova transparência. O carregador do carrossel verifica pixels/transparência. |
 | Vídeo bruto encontrado | A busca de status acha o primeiro candidato em VIDEO, PROJETO ou raiz. O render procura em PROJETO, VIDEO e raiz e exige exatamente um candidato. |
-| Vídeo final | Arquivo da raiz com padrão `VIDEO_*.mp4`; o leve usa `ANUNCIO*.mp4`, excluindo parcial. Existência não certifica conteúdo. |
+| Vídeo final | Arquivo da raiz com padrão `VIDEO_*.mp4` (único arquivo, para todos os destinos). Existência não certifica conteúdo. |
 | Registro de anúncio | O checklist orienta o usuário; o registro local não exige que todos os itens estejam aprovados. |
 
 A criação manual prepara CRIATIVO/FOTOS/PROJETO e copia arquivos diretos de PROJETO da pasta anterior escolhida por ordenação textual. A cópia não filtra exclusivamente templates. A sincronização BNDV também prepara VIDEO. Salvar campos da ficha atualiza o banco; não equivale a reescrever todos os documentos. Salvar a descrição é uma operação específica sobre DES.md.
@@ -114,9 +114,9 @@ Whisper `large-v3-turbo` roda em CPU/int8, com português, VAD e timestamps por 
 
 As famílias de animação das legendas incluem blur, subida, revelar, deslize, acende, cascata, pop e zoom; contexto e intensidade variam por trecho. Tarjas são um módulo separado, com deslize, alternada, subida e descida. Variáveis de ambiente de tarjas são opções técnicas, não campos da interface.
 
-O render exige um único bruto e busca ASSETS perto dele, com fallback para recursos do aplicativo. Não presumir que toda distribuição contenha trilha. A saída usa `VIDEO_` e uma parte do nome da pasta, que pode ser a marca. Voz ganha volume; trilha fica reduzida; fechamento acrescenta duração ao vídeo. O final usa HEVC/QSV com fallback libx265 e áudio AAC; versão leve usa H.264. Arquivos parciais só substituem o destino depois das verificações.
+O render exige um único bruto e busca ASSETS perto dele, com fallback para recursos do aplicativo. Não presumir que toda distribuição contenha trilha. A saída usa `VIDEO_` e uma parte do nome da pasta, que pode ser a marca. Voz ganha volume; trilha fica reduzida; fechamento acrescenta duração ao vídeo. O final usa H.264 High por QSV com fallback libx264, a até 20 Mbps (menos em vídeos longos, para ficar abaixo de 260 MB) e áudio AAC 192 kbps. Arquivos parciais só substituem o destino depois das verificações.
 
-O cache de transcrição em `.soul_tmp` depende do mtime do bruto e é removido após sucesso. Progresso/ETA são estimativas extraídas do texto do processo, não medidas de qualidade. Presença do final não garante que a versão leve também tenha sido produzida.
+O cache de transcrição em `.soul_tmp` depende do mtime do bruto e é removido após sucesso. Progresso/ETA são estimativas extraídas do texto do processo, não medidas de qualidade.
 
 ## Testes, CI e limites da verificação
 

@@ -54,12 +54,12 @@ vi.mock("../src/main/core/paths", () => ({
 import {
   cancelarVideo,
   gerarVideo,
-  gerarVideoLeve,
   videoEmExecucao,
 } from "../src/main/studio/engine-bridge";
 
 const emitir = () => {};
-const iniciarLeve = () => gerarVideoLeve({ pasta: "pasta" }, emitir);
+const iniciarVideo = () =>
+  gerarVideo({ pasta: "pasta", veiculo: "v", motor: "m", preco: "r" }, emitir);
 const ultimo = () => filhos.at(-1);
 const taskkills = () => filhos.filter((f) => f.comando === "taskkill");
 
@@ -69,10 +69,10 @@ beforeEach(() => {
 afterAll(() => fs.rmSync(raiz, { recursive: true, force: true }));
 
 describe("vídeo no motor", () => {
-  it("roda o light_export.py e entrega o caminho da última linha", async () => {
-    const p = iniciarLeve();
+  it("roda o render.py e entrega o caminho da última linha", async () => {
+    const p = iniciarVideo();
     const filho = ultimo();
-    expect(filho.args[1]).toMatch(/light_export.py$/);
+    expect(filho.args[1]).toMatch(/render.py$/);
     expect(videoEmExecucao()).toBe(true);
     filho.stdout.emit(
       "data",
@@ -84,7 +84,7 @@ describe("vídeo no motor", () => {
   });
 
   it("recusa um segundo vídeo enquanto o primeiro roda, e libera ao terminar", async () => {
-    const p = iniciarLeve();
+    const p = iniciarVideo();
     expect(() =>
       gerarVideo(
         {
@@ -98,30 +98,30 @@ describe("vídeo no motor", () => {
     ).toThrow(/Já há um vídeo/);
     ultimo().emit("close", 0);
     await p;
-    const outro = iniciarLeve();
+    const outro = iniciarVideo();
     ultimo().emit("close", 0);
     await outro;
   });
 
   it("se o spawn lançar exceção, a trava não fica presa", async () => {
     comportamento = "lanca";
-    expect(() => iniciarLeve()).toThrow(/spawn inválido/);
+    expect(() => iniciarVideo()).toThrow(/spawn inválido/);
     expect(videoEmExecucao()).toBe(false);
     comportamento = "normal";
-    const p = iniciarLeve();
+    const p = iniciarVideo();
     ultimo().emit("close", 0);
     await p;
   });
 
   it("erro ao abrir o processo também libera a trava", async () => {
-    const p = iniciarLeve();
+    const p = iniciarVideo();
     ultimo().emit("error", new Error("ENOENT"));
     await expect(p).rejects.toThrow(/ENOENT/);
     expect(videoEmExecucao()).toBe(false);
   });
 
   it("falha do script vira a última linha como mensagem", async () => {
-    const p = iniciarLeve();
+    const p = iniciarVideo();
     ultimo().stderr.emit("data", Buffer.from("ERRO: sem vídeo\n"));
     ultimo().emit("close", 1);
     await expect(p).rejects.toThrow("ERRO: sem vídeo");
@@ -130,7 +130,7 @@ describe("vídeo no motor", () => {
 
   it("cancelar derruba o processo e libera a trava", async () => {
     expect(cancelarVideo()).toBe(false); // nada em execução
-    const p = iniciarLeve();
+    const p = iniciarVideo();
     const filho = ultimo();
     expect(cancelarVideo()).toBe(true);
     // Windows: taskkill /T mata a árvore (Python e ffmpeg); outros sistemas: SIGTERM.

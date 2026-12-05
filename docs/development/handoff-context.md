@@ -176,7 +176,7 @@ O FFmpeg é interrompido se ficar 120 segundos sem avanço real em `out_time_us`
 
 O render usa três processos sequenciais: cena com tarjas/legendas (40–86%), cartão animado (86–94%) e união por concat demuxer com cópia do vídeo e mixagem de áudio (94–98%). Evita concatenar a cena e a logo dentro do grafo de overlays, que apresentou bloqueios na transição tanto com Intel quanto com software. As duas partes usam o mesmo encoder, FPS, formato de pixel e resolução. A voz recebe silêncio até o fim; a trilha continua durante a logo. A saída final só é substituída após validação.
 
-Há `video/leve.py` e `motor.gerarVideoLeve`, mas **não há comando correspondente na tabela IPC atual**. Não assumir botão/fluxo de versão leve ativo só por haver implementação e testes.
+A antiga versão leve (`video/leve.py`, depois `light_export.py`) foi removida: o render gera um único `VIDEO_*.mp4` em H.264 que serve para todos os destinos.
 
 ## 9. Editor de criativos
 

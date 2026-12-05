@@ -72,13 +72,16 @@ class TestProcessarLinha(unittest.TestCase):
 class TestLaco(unittest.TestCase):
     def test_laco_continua_depois_de_um_erro(self):
         """Pelo processo real: uma requisição ruim não pode impedir a seguinte."""
-        entrada = "\n".join(
-            [
-                "isto não é json",
-                json.dumps({"method": "nao_existe"}),
-                json.dumps({"method": "ping"}),
-            ]
-        ) + "\n"
+        entrada = (
+            "\n".join(
+                [
+                    "isto não é json",
+                    json.dumps({"method": "nao_existe"}),
+                    json.dumps({"method": "ping"}),
+                ]
+            )
+            + "\n"
+        )
         r = subprocess.run(
             [sys.executable, "-u", str(ENGINE / "main.py")],
             input=entrada.encode("utf-8"),

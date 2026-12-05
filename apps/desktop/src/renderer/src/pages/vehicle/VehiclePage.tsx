@@ -40,6 +40,7 @@ import {
 import { CrlvDocument } from "./sheet/CrlvDocument";
 import { blocosDeCopia } from "../../lib/publication";
 import { Creatives } from "./creatives/Creatives";
+import { UtalkBot } from "./publication/UtalkBot";
 
 /** Mantém a digitação em reais inteiros; a vírgula permite informar centavos. */
 /** Textarea que cresce com o conteúdo: nunca cria barra de rolagem própria. */
@@ -703,6 +704,9 @@ export function VehiclePage({
             Marcar como publicado
           </button>
         </div>
+      )}
+      {aba === "publicacao" && (
+        <UtalkBot veiculoId={v.id} onBusy={setOcupado} />
       )}
     </section>
   );

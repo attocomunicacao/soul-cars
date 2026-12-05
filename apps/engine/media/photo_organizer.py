@@ -33,8 +33,11 @@ ORDEM = ["exterior", "interior", "porta_malas", "roda", "motor"]
 FRENTE = "the front of a car with headlights and the grille"
 TRASEIRA = "the rear of a car with tail lights and the license plate on the tailgate"
 NOMES = {
-    "exterior": "exterior", "interior": "interior", "porta_malas": "porta-malas",
-    "roda": "roda", "motor": "motor",
+    "exterior": "exterior",
+    "interior": "interior",
+    "porta_malas": "porta-malas",
+    "roda": "roda",
+    "motor": "motor",
 }
 
 
@@ -44,8 +47,11 @@ def _fotos_da_pasta(pasta: str) -> list[Path]:
         raise ValueError(f"Pasta FOTOS não encontrada em {pasta}.")
     # O PNG recortado acompanha a foto principal e não entra na ordenação.
     return sorted(
-        (p for p in dir_fotos.iterdir()
-         if p.is_file() and p.suffix.lower() in EXTENSOES and "_sem_fundo" not in p.stem.lower()),
+        (
+            p
+            for p in dir_fotos.iterdir()
+            if p.is_file() and p.suffix.lower() in EXTENSOES and "_sem_fundo" not in p.stem.lower()
+        ),
         key=lambda p: p.name.lower(),
     )
 
@@ -86,12 +92,14 @@ def organizar(params: dict, progresso=None) -> dict:
     fotos = []
     for numero, i in enumerate(ordem, 1):
         angulo = "frente" if traseiro[i] < 0.35 else "traseira" if traseiro[i] > 0.6 else "lateral"
-        fotos.append({
-            "atual": arquivos[i].name,
-            "novo": f"{numero}{arquivos[i].suffix.lower()}",
-            "tipo": NOMES.get(tipos[i], tipos[i]),
-            "descricao": f"exterior · {angulo}" if tipos[i] == "exterior" else NOMES.get(tipos[i], tipos[i]),
-            "miniatura": _miniatura(arquivos[i]),
-        })
+        fotos.append(
+            {
+                "atual": arquivos[i].name,
+                "novo": f"{numero}{arquivos[i].suffix.lower()}",
+                "tipo": NOMES.get(tipos[i], tipos[i]),
+                "descricao": f"exterior · {angulo}" if tipos[i] == "exterior" else NOMES.get(tipos[i], tipos[i]),
+                "miniatura": _miniatura(arquivos[i]),
+            }
+        )
     aviso(100, "Ordem pronta")
     return {"pasta": str(arquivos[0].parent), "fotos": fotos}

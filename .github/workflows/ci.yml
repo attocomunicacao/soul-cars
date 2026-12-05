@@ -52,7 +52,7 @@ jobs:
       # Lint do motor (conjunto mínimo de regras do ruff, configurado no pyproject.toml).
       - run: uvx ruff@0.17.6 check .
         working-directory: apps/engine
-      # O FFmpeg faz rodarem os testes da versão leve do vídeo.
+      # O FFmpeg faz rodarem os testes de render do vídeo.
       - run: choco install ffmpeg -y --no-progress
       - run: uv run --no-sync python -m unittest discover -s tests -p "test_*.py"
         working-directory: apps/engine

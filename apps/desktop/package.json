@@ -19,6 +19,8 @@
     "smoke:csp": "electron scripts/smoke-csp.cjs",
     "smoke:pages": "electron scripts/smoke-pages.cjs",
     "screenshots": "electron scripts/capture-screenshots.cjs",
+    "carousel:preview": "electron scripts/carousel-preview.cjs",
+    "stories:preview": "electron scripts/stories-preview.cjs",
     "package": "electron-vite build && electron-builder --win --publish never",
     "lab:ai:offline": "vitest run tests/lab-offline.test.ts tests/lab-runner.test.ts tests/pre-service-guard.test.ts",
     "lab:corpus": "node scripts/lab-corpus.mjs",
@@ -36,7 +38,7 @@
     "electron": "44.10.2",
     "electron-builder": "^26.0.0",
     "electron-vite": "^6.0.0",
-    "promptfoo": "^0.125.1",
+    "promptfoo": "^0.126.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "vite": "^7.0.0"
@@ -72,8 +74,7 @@
           "!.venv/**",
           "!tests/**",
           "!**/__pycache__/**",
-          "!**/*.pyc",
-          "!video/assets/TRILHA.*"
+          "!**/*.pyc"
         ]
       },
       {

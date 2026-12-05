@@ -2,6 +2,89 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · versões em [SemVer](https://semver.org/lang/pt-BR/). Cada seção `## [x.y.z]` vira as notas da versão exibidas no Soul Cars Launcher.
 
+## [1.10.0]
+
+Bot do uTalk de cada carro criado pelo app.
+
+- **Preparar bot no uTalk**: na ficha do veículo, a aba Publicação ganhou o cartão "Bot do uTalk". Ele duplica o bot modelo e troca o título ("Volkswagen Saveiro 2022"), o gatilho e a etiqueta do carro ("Saveiro 2022"), as fotos numeradas da pasta FOTOS e o texto do carro (bloco "MENSAGEM PARA O WHATSAPP" do DES.md). A saudação, as esperas, o endereço e o áudio continuam iguais aos do modelo.
+- **Prévia antes de criar**: mostra o título, o gatilho (editável), as fotos e o texto. Avisa o que falta (DES.md, fotos, bot modelo) e bloqueia quando já existe um bot com o mesmo nome no uTalk. Depois de criado, aparece o botão "Abrir no uTalk".
+- **Bot modelo nas Configurações**: em Conexões › Bots do uTalk, cole o link do editor do bot que serve de modelo. O app confere os passos antes de salvar.
+- **Ligado no PRIMEIRO CONTATO**: o bot novo já entra no PRIMEIRO CONTATO. A frase do anúncio (bloco "MENSAGEM PRONTA" do DES.md, "Olá! tenho interesse: …") vai para o filtro antes da opção final, e um passo "Iniciar bot" dispara o bot do carro. A prévia avisa quando o PRIMEIRO CONTATO ainda dispara bots apagados, porque o uTalk não salva assim. O cartão mostra se o bot está ligado e tem o botão "Ligar no PRIMEIRO CONTATO" para tentar de novo.
+- **Remover do uTalk (vendido)**: o botão no mesmo cartão, depois de confirmar, tira o bot do carro do PRIMEIRO CONTATO (a frase e o passo que o dispara) e só então apaga o bot. Também acha bots feitos à mão pelo título ou gatilho do carro. A etiqueta e as fotos ficam no uTalk.
+- Usa o login da aba Atendimento, sem token novo nem custo. Os outros passos e os outros bots não mudam.
+- O bot leva no máximo 10 fotos (limite do uTalk); a prévia avisa quais ficam de fora. Os ids dos passos novos seguem o formato que o uTalk aceita, o que acaba com o erro 400 ao ligar no PRIMEIRO CONTATO.
+
+## [1.9.0]
+
+Criativos para os Stories anunciando a situação do carro.
+
+- **03 · Disponível e 04 · Vendido**: duas novas abas no editor de criativos, em 1080 × 1920 (9:16). Três fotos reais do carro empilhadas, fitas cruzadas verdes ("DISPONÍVEL") ou vermelhas ("VENDIDO"), o símbolo da loja, o título em duas linhas (branco e a cor da situação), a linha do veículo, o preço (só no Disponível) e o selo com ✓ ou carrinho.
+- **Fotos escolhidas no painel**: por padrão as fotos 2, 1 e 6 da pasta FOTOS, de cima para baixo (originais, com o fundo da loja). Cada faixa tem o número da foto e o enquadramento vertical, salvos por veículo.
+- **Atualizar criativo**: botão no painel dos Stories que lê de novo as fotos da pasta e volta à ordem padrão, para o carro que guardou uma ordem antiga ou teve as fotos renomeadas.
+- **Textos que sempre cabem**: título e preço reduzem até caber; a linha do veículo quebra em duas linhas quando é longa.
+- Baixar grava `<carro>-stories-disponivel.png` e `<carro>-stories-vendido.png` na pasta CRIATIVO. O pacote da publicação continua com Tráfego Pago e Carrossel.
+
+## [1.8.0]
+
+Carrossel no padrão da peça de referência, com o carro fotografado em estúdio branco.
+
+- **Peças prontas no estúdio**: o botão "Gerar fotos 1, 2 e 4 no estúdio" leva cada foto a um estúdio branco infinito e grava `FOTOS/ESTUDIO/<n>.png`. O recorte é revisado e corrigido (teto solar, retrovisores e base refeitos com zoom, sem sobra de parede). O carro é nivelado e, na foto de frente, centralizado pelo teto. O verde e o neon da loja saem do teto, do capô e da lataria. A sombra vem do piso real, só em tons de cinza, com penumbra, luz nas bordas e um reflexo sutil no piso. As três peças seguem o mesmo enquadramento fixo, e só o tamanho do carro muda.
+- **Avisos por foto**: o Carrossel mostra quando uma foto não parece a vista esperada ou quando o recorte continuou suspeito.
+- **Mais rápido na segunda vez**: a primeira geração leva alguns minutos por carro no processador. Depois, uma peça só é refeita quando a foto ou o recorte mudam.
+- **Preparar Carrossel na Produção**: o antigo "Recortar imagens 1, 2 e 4" virou "Preparar Carrossel (fotos 1, 2 e 4)" e faz tudo de uma vez: recorte, nivelamento, perspectiva e estúdio. A aba mostra quantas peças já estão prontas e quais faltam.
+- **Baixar nunca sai torto**: se faltar alguma peça do estúdio, o Baixar do Carrossel gera as que faltam (mostrando o andamento) e só então exporta as três. Se o motor falhar, o Baixar para com o motivo em vez de exportar o recorte cru.
+- **Refazer uma peça**: cada miniatura do Carrossel tem "Refazer no estúdio" para gerar de novo só aquela foto.
+- **Carro maior na peça**: o carro ocupa mais da faixa (menos folga acima do teto), mantendo o espaço da sombra embaixo.
+- **Frente equilibrada**: na foto de frente, além do teto centrado, o capô e o para-choque deixam de "pesar" para um lado. Os dois lados ficam iguais em volta do logotipo, linha a linha, sem mudar a largura do carro.
+- **Teto sem borrão**: o neon refletido no teto vira um reflexo cinza discreto, sem manchar a área com a parede e o friso prata.
+- **Pneu inteiro**: o recorte com zoom não arranca mais pedaços do pneu ou do protetor de baixo quando o modelo confunde a peça preta com a sombra do piso.
+- **Sombra da roda sem corte**: a sombra de contato é desenhada na própria peça. Antes, quando o pneu encostava no fim da foto, ela era cortada numa linha reta.
+- **Vídeo num arquivo só**: o Editor Mágico gera um único `VIDEO_*.mp4` em H.264 a até 20 Mbps, que serve para Instagram, Meta Ads, YouTube e Mercado Livre. A versão separada em `ANUNCIO/` deixou de existir, e o render ficou mais rápido porque não codifica o vídeo duas vezes. Vídeos acima de cerca de 100 s têm a taxa reduzida para ficar abaixo do limite de 280 MB do Mercado Livre. A Produção avisa quando um vídeo antigo passa desse limite.
+- **Carrossel em 1080 × 1440 (3:4)**, o formato da grade atual do Instagram, nas três peças.
+- **Título numa linha só**: modelo em cobre metálico e ano em preto lado a lado, na nova fonte Barlow Condensed ExtraBold, sem o buraco entre os dois.
+- **Versão sem repetir o câmbio** ("AT AUTOMÁTICO" vira "AUTOMÁTICO") e o diferencial ("● BAIXO KM") alinhado à direita; sem diferencial, não sobra a bolinha solta.
+- **Cartões contidos**: preço, combustível e câmbio cabem no próprio trapézio, todos com o filete sob o rótulo.
+
+## [1.7.0]
+
+Vídeo pronto para o Mercado Livre.
+
+- **Versão para anúncio automática**: o Editor Mágico, além do vídeo principal em alta qualidade (~500 MB), gera sozinho `ANUNCIO/ANUNCIO_*.mp4` em H.264 a 10 Mbps (cerca de 100 MB), dentro do limite de 280 MB do Mercado Livre e aceito também no Meta Ads. A aba Produção mostra o tamanho das duas versões.
+
+## [1.6.2]
+
+Nova trilha sonora dos vídeos.
+
+- **Trilha "Festival" (Topher Mohr e Alex Elena)**: o Editor Mágico passa a usar essa música em todos os vídeos. Ela já vem com o app e substitui a trilha antiga. Uma `TRILHA.*` na pasta `PROJETO/ASSETS` do carro continua tendo prioridade.
+
+## [1.6.1]
+
+Correção do recorte de fundo.
+
+- **Recorte volta a funcionar no Windows com Smart App Control**: o recorte das fotos parava com "DLL load failed while importing workqueue". O motor deixa de carregar o arquivo bloqueado pelo Windows; o resultado do recorte não muda.
+
+## [1.6.0]
+
+Google Drive como canal de download: o app volta a trabalhar no computador.
+
+- **Estoque sempre local**: o app não lê nem grava mais direto no Drive. Quem já tinha a pasta vinculada é migrado ao abrir, e os arquivos são copiados para o computador na primeira sincronização.
+- **Pop-up de sincronização**: ao abrir, o app verifica o Drive e baixa sozinho o que é novo ou mudou, com barra de progresso, segundo plano e cancelamento. Nada é apagado: versões antigas e removidas ficam em `.sync-conflitos`.
+- **Distribuição pelo Drive**: no computador marcado como distribuidor, Configurações › Google Drive mostra a prévia e envia as alterações depois da confirmação.
+- **Mais leve**: as pastas são relidas só na página Estoque e os selos de produção a cada 60 segundos.
+
+## [1.5.0]
+
+Espelho de etiquetas no WhatsApp Business e novo endereço do projeto.
+
+- **Espelho de etiquetas no WhatsApp Business** (Configurações › Conexões): copia as etiquetas QUENTE e FRIO do CRM para o WhatsApp Business, um lead a cada 5 minutos, pelo WhatsApp Web (login por QR), com botão "Testar agora". Desligado por padrão; recurso não oficial.
+- **Novo endereço do projeto**: as atualizações passam a vir de `github.com/attocomunicacao/soul-cars`. Quem usa um Launcher anterior precisa instalar o Launcher 1.0.10 uma vez.
+
+## [1.4.0]
+
+Estoque compartilhado entre computadores pelo Google Drive.
+
+- **Estoque no Google Drive**: em Configurações › Estoque no Google Drive, cole o link da pasta ESTOQUE e o app a vincula (precisa do Google Drive para Desktop). Fotos e documentos inseridos em um computador aparecem no outro. Nada é movido nem apagado ao vincular. As informações editadas de cada veículo também seguem pelo Drive (arquivo `.soul-veiculo.json` na pasta do veículo), arquivos temporários do Drive são ignorados e cópias de conflito geram aviso em Produção.
+
 ## [1.3.0]
 
 Acabamento e manutenção.
