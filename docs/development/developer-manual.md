@@ -54,7 +54,7 @@ flowchart LR
 | Atualizar BNDV | `atualizarEstoque` em `ipc.ts` → `estoque/extracao.ts` (token) → `estoque/graphql.ts` (consulta paginada que lê o corpo de erro do HTTP 400 e poda campos que o BNDV removeu) → `sync.ts` → `balanco.ts` → `relatorio.ts` | `bndv_veiculos.csv`, `bndv_vendas.csv`, `_INDICE.csv`, `balanco.json`, `RELATORIO.html`, pastas e `INFO.md/.txt`; eventos `estoque:log` e `estoque:etapa` |
 | Entrada | `criarEntrada` em `studio/entrada.ts`, tabela `entrada_arquivos` (migração 6) | Cópias em `FOTOS`/`VIDEO`/`DOC.pdf`; pendências; Lixeira só por hash |
 | Ficha | `Ficha.tsx`, `lib/db.ts` → comandos `db_*` → `studio/repositorio.ts`, `lib/des.ts`, motor (`ler_crlv`, `cnw_*`) | Linha do veículo, `DOC.md`, `DES.md` |
-| Produção | `Producao.tsx`, `studio/arquivos.ts`, `fotos_renomear`, motor (`remover_fundo`, `fotos_organizar`), `apps/engine/video/*` | Fotos renomeadas, `*_sem_fundo`, `VIDEO_*.mp4`, `ANUNCIO/ANUNCIO_*.mp4` |
+| Produção | `Producao.tsx`, `studio/arquivos.ts`, `fotos_renomear`, motor (`remover_fundo`, `fotos_organizar`), `apps/engine/video/*` | Fotos renomeadas, `*_sem_fundo`, `VIDEO_*.mp4` (H.264, arquivo único para todos os destinos) |
 | Criativos | `Criativos.tsx` + `public/criativo` via `app-bridge.js`/`flow-bridge.js` | PNGs em `CRIATIVO/` |
 | Pronto para anunciar | `compartilhado/anuncio.ts`, `Anunciar.tsx`, `AvisosAnuncio.tsx`, `estoque/vendas.ts`, tabela `anuncios` (migração 7) | Checklist, cartão da campanha, lembrete de pausa |
 | Instagram | `Instagram.tsx`, `studio/instagram.ts`, `instagram-plano.ts`, `instagram-browser.ts` | Histórico em `%APPDATA%\soul-cars-app\instagram` |
@@ -95,7 +95,7 @@ O app não chama nenhum serviço pago nem guarda chaves (a integração com a AP
 - Pastas órfãs e arquivos da loja nunca são apagados; a Entrada nunca move nem sobrescreve.
 - Cadastro ativo prevalece sobre duplicata cancelada da mesma placa.
 - Consignados não somam custo ao patrimônio; margem é bruta.
-- Só um `VIDEO_*.mp4` na pasta; a versão leve vive em `ANUNCIO/`.
+- Só um `VIDEO_*.mp4` na pasta; ele já é a versão para anúncio (não há mais `ANUNCIO/`).
 - DES.md e DOC.md mantêm o formato (fixture).
 - Nenhuma automação ativa ou publica anúncio sozinha; o Instagram nunca republica sem conferência.
 - Sem caminhos pessoais, documentos reais, senhas ou tokens no código.

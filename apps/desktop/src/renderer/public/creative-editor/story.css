@@ -1,0 +1,327 @@
+/* Layouts 07 e 08 · Stories (03 · Disponível e 04 · Vendido), 1080 × 1920 (9:16).
+   Três fotos reais empilhadas (faixas de 640 px) sob um véu escuro, fitas cruzadas em
+   cima e embaixo (verde no Disponível, vermelho no Vendido), símbolo da loja, título em duas
+   linhas (branco + a cor da situação), linha do veículo,
+   preço (só no Disponível) e um losango branco com o ícone da situação.
+   Tipografia do Carrossel (Barlow Condensed itálica e Montserrat) e tinta quase preta; a cor
+   da situação vem das variáveis --s-fita e --s-destaque de cada peça. Margem lateral de 70 px, como nos outros layouts. */
+.s-story {
+  --s-tinta: #0b0b0b;
+  --s-margem: 70px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #111;
+  color: #fff;
+  font-family: 'Barlow Condensed', 'Montserrat', Arial, sans-serif;
+}
+.s-story[hidden] {
+  display: none;
+}
+.s-story p,
+.s-story h2 {
+  margin: 0;
+}
+.s-story img {
+  display: block;
+  pointer-events: none;
+}
+.s-story img[hidden] {
+  display: none;
+}
+
+/* Fotos: três faixas de 1080 × 640, cada uma com o enquadramento vertical ajustável. */
+.s-photos {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(3, 640px);
+  z-index: 0;
+}
+.s-band {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1d1b1a, #0e0d0c);
+}
+.s-band img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.s-band:nth-child(1) img {
+  object-position: 50% var(--s-pos-1, 50%);
+}
+.s-band:nth-child(2) img {
+  object-position: 50% var(--s-pos-2, 50%);
+}
+.s-band:nth-child(3) img {
+  object-position: 50% var(--s-pos-3, 50%);
+}
+
+/* Véu: escurece as fotos por igual e um pouco mais atrás do texto. */
+.s-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 75% 20% at 28% 36%, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.4) 50%, rgba(0, 0, 0, 0.3) 100%);
+}
+
+/* Cor da situação: verde para Disponível, vermelho para Vendido. */
+#creative7 {
+  --s-fita: linear-gradient(180deg, #5cf58e 0%, #3ee878 45%, #22d062 100%);
+  --s-destaque: linear-gradient(90deg, #ffffff 0%, #c9fbd9 30%, #6ef59a 65%, #3ee878 100%);
+}
+#creative8 {
+  --s-fita: linear-gradient(180deg, #ff6a63 0%, #ff4a43 45%, #e8312b 100%);
+  --s-destaque: linear-gradient(90deg, #ffffff 0%, #ffd0cd 30%, #ff7a73 65%, #ff4a43 100%);
+}
+
+/* Fitas cruzadas, como a fita de isolamento da referência. */
+.s-tape {
+  position: absolute;
+  left: -120px;
+  width: 1320px;
+  height: 66px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--s-fita);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+  color: var(--s-tinta);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 46px;
+  letter-spacing: 1px;
+  transform-origin: 50% 50%;
+}
+.s-tape span {
+  display: block;
+  padding-top: 2px;
+}
+.s-tape-1 {
+  top: 6px;
+  transform: rotate(4.5deg);
+}
+.s-tape-2 {
+  top: 70px;
+  transform: rotate(-6deg);
+}
+.s-tape-3 {
+  top: 1786px;
+  transform: rotate(-7deg);
+}
+.s-tape-4 {
+  top: 1846px;
+  transform: rotate(4deg);
+}
+.s-tape-1 span {
+  margin-left: -40px;
+}
+.s-tape-3 span {
+  margin-left: -150px;
+}
+.s-tape-4 span {
+  margin-left: -90px;
+}
+
+/* Símbolo da loja: só o "S" do logotipo, recortado como no rodapé do Carrossel. */
+.s-logo {
+  position: absolute;
+  left: var(--s-margem);
+  top: 210px;
+  width: 150px;
+  height: 139px;
+  overflow: hidden;
+  z-index: 3;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.55));
+}
+.s-logo img {
+  position: absolute;
+  width: 247.8px;
+  height: 229.7px;
+  left: -48.5px;
+  top: -4.8px;
+}
+
+/* Título em duas linhas: a primeira em branco, a segunda na cor da situação. Itálico real + 3° de skew. */
+.s-title {
+  position: absolute;
+  left: var(--s-margem);
+  top: 470px;
+  width: 940px;
+  z-index: 3;
+  font-size: 150px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: 0;
+}
+.s-line {
+  display: block;
+  white-space: nowrap;
+}
+.s-line .s-it {
+  display: inline-block;
+  transform: skewX(-3deg);
+  transform-origin: 0 100%;
+}
+.s-line-1 .s-it {
+  color: #fff;
+  text-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+}
+/* O recorte em texto vai no próprio elemento: a folga lateral evita cortar o itálico. */
+.s-line-2 .s-it {
+  background: var(--s-destaque);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding: 0 0.12em;
+  margin: 0 -0.12em;
+}
+
+.s-vehicle,
+.s-price {
+  position: absolute;
+  left: var(--s-margem);
+  width: 940px;
+  z-index: 3;
+  font-family: 'Montserrat', Arial, sans-serif;
+  white-space: nowrap;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.55);
+}
+.s-vehicle {
+  font-weight: 300;
+  font-size: 36px;
+  line-height: 1.33;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+/* Linha do veículo longa: quebra em até duas linhas (o JS confere a altura). */
+.s-vehicle.s-wrap {
+  white-space: normal;
+}
+.s-vehicle.s-wrap span {
+  display: inline;
+}
+.s-price {
+  font-weight: 500;
+  font-size: 50px;
+  line-height: 62px;
+  letter-spacing: 1px;
+}
+.s-vehicle span,
+.s-price span {
+  display: inline-block;
+}
+
+/* Losango branco com o ícone da situação, sobre a junção da segunda com a terceira foto. */
+.s-badge {
+  position: absolute;
+  left: 860px;
+  top: 1188px;
+  width: 180px;
+  height: 180px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+}
+.s-badge::before {
+  content: '';
+  position: absolute;
+  width: 128px;
+  height: 128px;
+  border-radius: 24px;
+  background: #fff;
+  transform: rotate(45deg);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+}
+.s-badge svg {
+  position: relative;
+  width: 76px;
+  height: 76px;
+}
+
+/* Barra dos Stories acima da prévia (o formulário lateral fica oculto na aba Criativos). */
+.s-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 12px 0;
+}
+.s-toolbar[hidden] {
+  display: none;
+}
+.s-bands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.s-band-control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+}
+.s-band-control label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.s-band-control select {
+  min-height: 30px;
+  margin: 0;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+.s-band-control input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent, #8a5a2c);
+}
+.s-band-control .s-upload input {
+  max-width: 120px;
+  font-size: 10px;
+}
+.s-atualizar {
+  padding: 10px 20px;
+  border: 1px solid var(--accent, #8a5a2c);
+  border-radius: 10px;
+  background: var(--accent, #8a5a2c);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.s-atualizar:hover {
+  background: var(--accent-hover, #73481f);
+}
+.s-atualizar:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.s-avisos {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: 12px;
+  color: var(--warning, #9a6400);
+}
+.s-avisos[hidden] {
+  display: none;
+}

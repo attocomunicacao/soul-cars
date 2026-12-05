@@ -88,7 +88,18 @@ export function raizDados(): string {
   return padrao;
 }
 
+/**
+ * Pasta ESTOQUE, sempre no disco local. O Google Drive é só canal de download e envio
+ * (`drive/sync.ts`): o app nunca trabalha direto nele.
+ */
 export const ESTOQUE = () => path.join(raizDados(), "ESTOQUE");
+/** Versões antigas e removidas guardadas pela sincronização. */
+export const CONFLITOS_DRIVE = () => path.join(raizDados(), ".sync-conflitos");
+/** Pasta do Drive vinculada ("" = nenhuma). */
+export const PASTA_DRIVE = () => {
+  const vinculada = lerConfig().drivePasta;
+  return typeof vinculada === "string" ? vinculada.trim() : "";
+};
 export const DADOS = () => path.join(raizDados(), "dados");
 export const PERFIL_BNDV = () => path.join(raizDados(), ".perfil-bndv");
 

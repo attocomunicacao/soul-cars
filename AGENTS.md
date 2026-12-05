@@ -53,15 +53,20 @@ Caminhos relativos a `apps/desktop/src/`.
 | Ficha técnica da web | `lib/web-specs-cache.ts`; engine `specs/web_lookup.py`, `carros_na_web.py`, `ficha_completa.py` |
 | DES.md e blocos de anúncio | `lib/description-generator.ts`, `shared/des-md.ts`, `shared/publication.ts`, fixture `apps/desktop/tests/fixtures/DES.md` |
 | Produção (fotos, recorte, vídeo) | `pages/vehicle/production/*`, `lib/production-status.ts`, `lib/vehicle-files.ts`, `main/studio/files.ts`, `main/studio/models.ts`; engine `media/*`, `video/*` |
-| Editor de criativos | `pages/vehicle/creatives/Creatives.tsx`; `renderer/public/creative-editor/` (`layout4.*`, `layout6.*`, `shadow.js`, `original-floor.js`, `workbench.*`, `app-bridge.js`, `flow-bridge.js`) |
+| Editor de criativos | `pages/vehicle/creatives/Creatives.tsx`; `renderer/public/creative-editor/` (`layout4.*`, `layout6.*`, `story.*`, `shadow.js`, `original-floor.js`, `workbench.*`, `app-bridge.js`, `flow-bridge.js`) |
+| Estúdio do Carrossel (peças `FOTOS/ESTUDIO/<n>.png`) | engine `studio/*` (`pipeline.py` orquestra; um motor por arquivo; bancada `python -m studio.cli`), método `estudio_carrossel`; `lib/production-status.ts` (`gerarEstudio`), `lib/vehicle-files.ts` (`carregarFotosVitrine`) |
+| Stories 03 · Disponível e 04 · Vendido (Layouts 07 e 08, 1080 × 1920) | `creative-editor/story.{js,css}` (fotos originais da pasta, padrão 2 · 1 · 6), `lib/vehicle-files.ts` (`carregarFotosStories`), prévia `npm run stories:preview -w apps/desktop` |
+| Carrossel (Layout 06, 1080 × 1440) | `creative-editor/layout6.{js,css}`, prévia `npm run carousel:preview -w apps/desktop`; skill `/carrossel` (especificação da peça de referência) |
 | Pronto para anunciar / pausa | `shared/ad-readiness.ts`, `pages/vehicle/ready-to-advertise/*`, `pages/inventory/AdPauseAlerts.tsx`, `shared/ad-ai-prompt.ts` |
 | Relatórios Meta Ads (XLSX) | `pages/vehicle/publication/AdsReports.tsx`, `lib/ads-reports.ts`, `lib/xlsx.ts` |
+| Google Drive (download ao abrir e envio) | `main/drive/{sync,scan,copy,migrate}.ts`, `shared/drive-sync-plan.ts`, `shared/drive-state.ts`, `renderer/src/app/DriveSyncDialog.tsx`, `pages/settings/DriveSettings.tsx` |
 | Entrada por pasta sincronizada | `main/studio/intake.ts`, `shared/intake-rules.ts`, `pages/inventory/FileIntake.tsx` |
 | Banco do Studio | `main/studio/database.ts`, `schema.ts` (migrações), `repository.ts` (consultas), `legacy-import.ts`; `renderer/src/lib/database.ts`; `shared/vehicle.ts` (`EDITAVEIS`) |
 | IPC | `main/ipc/commands.ts`, `schemas.ts`, `validation.ts`; `preload/index.ts`; `renderer/src/lib/desktop-bridge.ts`, `types.ts` |
 | Caminhos, config, diagnóstico | `main/core/paths.ts`, `config-json.ts`, `json-store.ts`, `diagnostics.ts`, `gpu.ts`, `legacy-ai-cleanup.ts`; `main/index.ts`, `main/window/*` |
 | Motor Python (ponte) | `main/studio/engine-bridge.ts`, `renderer/src/lib/engine-client.ts`, `apps/engine/main.py` |
 | CRM · Leads (Kanban, SDR) | `pages/crm-leads/CrmLeadsPage.tsx`, `shared/crm-leads.ts`, `shared/crm-tags.ts`, `main/crm/leads.ts`, `leads-sync.ts`, `umbler-client.ts`, `utalk-api.ts`, `utalk.ts` |
+| Bots do uTalk por veículo (duplica o bot modelo, liga no PRIMEIRO CONTATO e remove quando vendido) | `shared/utalk-bot.ts`, `main/crm/utalk-bots.ts` (API interna do editor, sessão `persist:utalk`), `pages/vehicle/publication/UtalkBot.tsx`, link do modelo em `pages/settings/ConnectionsSettings.tsx`; `docs/crm/utalk-bots.md` |
 | Soul IA (memória do histórico; alimenta exemplos reais e o Laboratório) | `pages/settings/SoulAiMemory.tsx` (em Configurações, com "Esquecer"), `main/soul-ai/*` (banco próprio `soul-ia.db`), engine `spreadsheets/soul_ai_sheet.py` |
 | Meta Ads (Campanhas) | `pages/meta-ads/MetaAdsPage.tsx`, `shared/meta-ads.ts`, `main/meta/graph-api.ts`, `meta.ts` |
 | Funil Meta → CRM | `pages/funnel/FunnelPage.tsx`, `shared/funnel.ts`, `main/funnel/funnel.ts` |
@@ -86,7 +91,7 @@ Regras puras (sem Electron, testáveis) ficam em `src/shared/` ou em arquivos do
 - **Pastas e arquivos com nome em inglês** (padrão americano). Identificadores, comentários, mensagens ao usuário, commits e PRs em português.
 - Todo arquivo de código começa com um cabeçalho explicando a responsabilidade dele; funções exportadas têm comentário do que fazem.
 - Preserve as duas interfaces principais: Estoque primeiro e Studio segundo.
-- O repositório não guarda nenhum arquivo de veículo. Dados reais ficam na raiz de dados escolhida no app (fora do projeto); `dados-loja/` fica dentro da raiz do projeto e continua no `.gitignore`. Nunca versione mídia, documentos, bancos, CSVs, sessões ou dados reais; prints e testes usam dados fictícios.
+- O repositório não guarda nenhum arquivo de veículo. Dados reais ficam na raiz de dados escolhida no app (fora do projeto); `dados-loja/` fica dentro da raiz do projeto e continua no `.gitignore`; `ads/` (relatórios Meta Ads em Python, com instruções próprias em `ads/CLAUDE.md`) também é local e fica fora do git. Nunca versione mídia, documentos, bancos, CSVs, sessões ou dados reais; prints e testes usam dados fictícios.
 - Não coloque caminhos pessoais, documentos reais, senhas ou tokens no código.
 - Electron main controla disco, banco e processos; renderer usa a ponte preload.
 - Migrações de banco distribuídas são imutáveis; acrescente uma nova versão (vale para `soul.db` e `soul-ia.db`).
@@ -97,7 +102,9 @@ Regras puras (sem Electron, testáveis) ficam em `src/shared/` ou em arquivos do
 - O app não usa nenhum serviço pago nem exige chave de API. Textos de IA saem pelo prompt pronto, no chat do usuário. Não adicione dependências que cobrem por uso ou peçam chave. Exceções, todas opcionais e gratuitas, guardadas cifradas (`safeStorage`) no `config.json` e nunca devolvidas à interface:
   - token pessoal da API do uTalk (CRM) — só leitura;
   - token do Meta Ads (Graph API, permissão `ads_read`) — só leitura; painéis Leads, Campanhas e Funil;
-  - Pré-atendimento IA (desligado por padrão): plano grátis do Groq (`groqChaveCifrada`) ou Ollama local. `main/pre-service/utalk-writer.ts` é o **único** ponto que escreve no uTalk (mensagens, fotos e etiquetas do contato).
+  - Espelho de etiquetas QUENTE/FRIO para o WhatsApp Business (desligado por padrão, `main/whatsapp/*`): usa o WhatsApp Web numa janela própria (`persist:whatsapp`, login por QR, sem chave nem custo), 1 lead a cada 5 minutos, só uTalk → WhatsApp. Recurso não oficial (a API do uTalk não expõe etiquetas do WhatsApp); o roteiro da página fica isolado em `main/whatsapp/dom-script.ts`.
+  - Pré-atendimento IA (desligado por padrão): plano grátis do Groq (`groqChaveCifrada`) ou Ollama local. `main/pre-service/utalk-writer.ts` é o **único** ponto que escreve em conversas e contatos do uTalk (mensagens, fotos e etiquetas do contato).
+  - Bots do uTalk por veículo: `main/crm/utalk-bots.ts` por clique na ficha, **cria** o bot do carro (com a etiqueta e as fotos) e o **liga no bot PRIMEIRO CONTATO** (só acrescenta a frase do anúncio e o passo que dispara o bot do carro), pela API interna do editor com o login da aba Atendimento (`persist:utalk`, sem token nem custo). Quando o carro é vendido, "Remover do uTalk" (com confirmação) tira o bot do PRIMEIRO CONTATO e apaga só o bot do carro. Recurso não oficial; não mexe nos outros passos nem nos outros bots.
 - Meta Ads e o registro de anúncios são locais: nada ativa ou pausa campanha remotamente.
 - O nome do pacote `apps/desktop` (`soul-cars-app`) define a pasta de dados `%APPDATA%\soul-cars-app`: não renomeie.
 - Toda versão publicada ganha uma seção `## [x.y.z]` em `CHANGELOG.md` (vira as notas no Launcher).
