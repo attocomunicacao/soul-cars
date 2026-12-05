@@ -12,6 +12,7 @@ Bot do uTalk de cada carro criado pelo app.
 - **Ligado no PRIMEIRO CONTATO**: o bot novo já entra no PRIMEIRO CONTATO. A frase do anúncio (bloco "MENSAGEM PRONTA" do DES.md, "Olá! tenho interesse: …") vai para o filtro antes da opção final, e um passo "Iniciar bot" dispara o bot do carro. A prévia avisa quando o PRIMEIRO CONTATO ainda dispara bots apagados, porque o uTalk não salva assim. O cartão mostra se o bot está ligado e tem o botão "Ligar no PRIMEIRO CONTATO" para tentar de novo.
 - **Remover do uTalk (vendido)**: o botão no mesmo cartão, depois de confirmar, tira o bot do carro do PRIMEIRO CONTATO (a frase e o passo que o dispara) e só então apaga o bot. Também acha bots feitos à mão pelo título ou gatilho do carro. A etiqueta e as fotos ficam no uTalk.
 - Usa o login da aba Atendimento, sem token novo nem custo. Os outros passos e os outros bots não mudam.
+- O bot leva no máximo 10 fotos (limite do uTalk); a prévia avisa quais ficam de fora. Os ids dos passos novos seguem o formato que o uTalk aceita, o que acaba com o erro 400 ao ligar no PRIMEIRO CONTATO.
 
 ## [1.8.0]
 

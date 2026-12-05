@@ -20,6 +20,8 @@ export type PreviaBotUtalk = {
   etiqueta: string;
   etiquetaExiste: boolean;
   fotos: string[];
+  /** Fotos numeradas além do limite de 10 do uTalk: não vão no bot. */
+  fotosDeFora: string[];
   texto: string;
   frase: string;
   pendencias: string[];

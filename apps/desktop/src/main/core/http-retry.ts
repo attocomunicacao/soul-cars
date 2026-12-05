@@ -134,8 +134,19 @@ export function resumoSeguroDoCorpo(corpo: string): string {
     (v): v is string => typeof v === "string" && v.trim() !== "",
   );
   if (!candidato || candidato.length > 160) return "";
+  // Erro de validação do ASP.NET ({ title, errors: { Campo: [...] } }): os nomes dos campos dizem
+  // o que foi recusado e não trazem dados pessoais.
+  const campos =
+    o.errors && typeof o.errors === "object" && !Array.isArray(o.errors)
+      ? Object.keys(o.errors)
+          .filter((k) => /^[\w.$[\]]{1,80}$/.test(k))
+          .slice(0, 5)
+      : [];
+  const texto = campos.length
+    ? `${candidato} Campos: ${campos.join(", ")}`
+    : candidato;
   return (
-    candidato
+    texto
       .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[e-mail]")
       // Telefone e CPF costumam vir formatados ("(11) 99999-8888", "123.456.789-09"): dígitos separados
       // por espaço, ponto, hífen ou parênteses, com 7 ou mais no total.
