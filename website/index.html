@@ -2,7 +2,8 @@
 <!--
   Página de apresentação do Soul Cars (GitHub Pages).
   Publicada por .github/workflows/pages.yml, que copia esta pasta e acrescenta
-  screenshots/ (de docs/assets/screenshots) e soul-logo.jpg. Sem dependências externas.
+  screenshots/ (de docs/assets/screenshots) e soul-logo.jpg. Visual do app (site.css, DESIGN.md),
+  sem dependências externas; o único script troca as abas da ficha.
 -->
 <html lang="pt-BR">
   <head>
@@ -11,91 +12,41 @@
     <title>Soul Cars — do estoque ao anúncio publicado</title>
     <meta
       name="description"
-      content="Plataforma desktop para revendas de veículos: estoque, ficha, fotos, vídeo, criativos, anúncios, Instagram, CRM e finanças. Local-first, sem mensalidade de API."
+      content="App para Windows da revenda de veículos: estoque do BNDV, ficha do carro, fotos, vídeo, criativos, textos, bot do WhatsApp, Mercado Livre, CRM e pré-atendimento com IA. Dados no computador da loja, sem mensalidade."
     />
     <link rel="icon" href="soul-logo.jpg" />
-    <style>
-      :root {
-        color-scheme: dark;
-        --bg: #121110;
-        --panel: #1b1a18;
-        --line: #2f2c28;
-        --ink: #f2ede6;
-        --muted: #a39b8f;
-        --gold: #d9b07a;
-        --gold-2: #b98a52;
-        --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
-        --sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        background: radial-gradient(1100px 500px at 80% -10%, #d9b07a1c, transparent 60%), var(--bg);
-        color: var(--ink);
-        font: 16px/1.6 var(--sans);
-      }
-      a { color: inherit; }
-      .mono { font-family: var(--mono); letter-spacing: 0.08em; font-size: 12px; text-transform: uppercase; }
-      .muted { color: var(--muted); }
-      .gold {
-        background: linear-gradient(180deg, #f1d4a6, var(--gold-2));
-        -webkit-background-clip: text; background-clip: text; color: transparent;
-      }
-      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-      nav.top {
-        position: sticky; top: 0; z-index: 2; backdrop-filter: blur(10px);
-        background: #121110cc; border-bottom: 1px solid var(--line);
-      }
-      nav.top .wrap { display: flex; align-items: center; gap: 20px; height: 60px; }
-      nav.top img { width: 30px; height: 30px; border-radius: 6px; }
-      nav.top b { letter-spacing: 0.1em; }
-      nav.top .links { margin-left: auto; display: flex; gap: 18px; }
-      nav.top .links a { text-decoration: none; color: var(--muted); }
-      nav.top .links a:hover { color: var(--ink); }
-      .btn {
-        display: inline-block; text-decoration: none; border-radius: 10px; padding: 12px 20px;
-        font: 700 13px var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
-      }
-      .btn.primary { color: #1b140c; background: linear-gradient(180deg, #ecc995, var(--gold-2)); }
-      .btn.ghost { border: 1px solid var(--line); background: var(--panel); }
-      .btn:hover { transform: translateY(-1px); }
-      header.hero { padding: 88px 0 40px; text-align: center; }
-      header.hero img.logo { width: 120px; border-radius: 16px; }
-      h1 { font-size: clamp(36px, 6vw, 68px); line-height: 1.02; margin: 18px 0; letter-spacing: -0.03em; }
-      .lead { max-width: 680px; margin: 0 auto 28px; color: var(--muted); font-size: 18px; }
-      .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-      .badges { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin-top: 22px; color: var(--muted); }
-      .shot { margin: 48px auto 0; max-width: 980px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 30px 80px #0008; }
-      .shot img { display: block; width: 100%; }
-      section { padding: 72px 0; border-top: 1px solid var(--line); }
-      .eyebrow { color: var(--gold); margin: 0 0 10px; }
-      h2 { font-size: clamp(28px, 4vw, 44px); line-height: 1.08; margin: 0 0 14px; letter-spacing: -0.02em; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 28px; }
-      .card { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 22px; }
-      .card .n { color: var(--gold); }
-      .card h3 { margin: 8px 0 6px; font-size: 19px; }
-      .card p { margin: 0; color: var(--muted); font-size: 15px; }
-      .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 28px; }
-      .gallery figure { margin: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); }
-      .gallery img { display: block; width: 100%; }
-      .gallery figcaption { padding: 12px 16px; color: var(--muted); font-size: 14px; }
-      .steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 12px; margin-top: 24px; }
-      .steps li { counter-increment: s; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 16px 64px; position: relative; background: var(--panel); }
-      .steps li::before { content: "0" counter(s); position: absolute; left: 18px; top: 15px; font: 700 14px var(--mono); color: var(--gold); }
-      footer { padding: 40px 0 60px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
-      footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-      @media (max-width: 640px) { nav.top .links { display: none; } header.hero { padding-top: 56px; } }
-    </style>
+    <link rel="stylesheet" href="site.css" />
   </head>
   <body>
-    <nav class="top">
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-estoque" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z" /><path d="M3 12l9 4 9-4" /><path d="M3 17l9 4 9-4" /></symbol>
+        <symbol id="i-ficha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></symbol>
+        <symbol id="i-foto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="12" cy="12" r="3.5" /><path d="M8 5l1.5-2h5L16 5" /></symbol>
+        <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2" /><path d="M16 10l5-3v10l-5-3" /></symbol>
+        <symbol id="i-arte" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 15l5-5 4 4 3-3 6 6" /><circle cx="15.5" cy="8.5" r="1.5" /></symbol>
+        <symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5z" /><path d="M9 10h.01M15 10h.01" /></symbol>
+        <symbol id="i-loja" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9" /><path d="M4 9h16v2a3 3 0 0 1-5.3 2A3 3 0 0 1 12 14a3 3 0 0 1-2.7-1A3 3 0 0 1 4 11V9z" /><path d="M5 14v6h14v-6" /></symbol>
+        <symbol id="i-pessoas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" /></symbol>
+        <symbol id="i-ia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z" /><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9L18 15z" /></symbol>
+        <symbol id="i-grafico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></symbol>
+        <symbol id="i-nuvem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.5A3.8 3.8 0 0 1 17.5 18H7z" /><path d="M12 11v5M9.5 13.5L12 16l2.5-2.5" /></symbol>
+        <symbol id="i-casa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /></symbol>
+        <symbol id="i-memoria" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3" /><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" /></symbol>
+        <symbol id="i-moeda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M15 9a3 2.5 0 0 0-3-1.5c-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2a3 2.5 0 0 1-3-1.5M12 6v1.5M12 16.5V18" /></symbol>
+        <symbol id="i-mao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5v-2a1.5 1.5 0 0 1 3 0v2M14 11.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.6-2.2L4 16.3a1.6 1.6 0 0 1 2.4-2l1.6 1.4" /></symbol>
+        <symbol id="i-cadeado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></symbol>
+      </defs>
+    </svg>
+
+    <nav class="toolbar" aria-label="Seções">
       <div class="wrap">
-        <img src="soul-logo.jpg" alt="" />
-        <b>SOUL CARS</b>
-        <div class="links mono">
-          <a href="#recursos">Recursos</a>
-          <a href="#telas">Telas</a>
-          <a href="#launcher">Launcher</a>
+        <a class="marca" href="#"><img src="soul-logo.jpg" alt="" />Soul Cars</a>
+        <div class="links">
+          <a href="#novidades">Novidades</a>
+          <a href="#ficha">Ficha do carro</a>
+          <a href="#loja">Loja</a>
+          <a href="#launcher">Instalar</a>
           <a href="#principios">Princípios</a>
         </div>
         <a class="btn primary" href="https://github.com/attocomunicacao/soul-cars/releases/latest">Baixar</a>
@@ -104,75 +55,259 @@
 
     <header class="hero wrap">
       <img class="logo" src="soul-logo.jpg" alt="Soul Cars" />
-      <h1>Do estoque ao anúncio.<br /><span class="gold">Num app só.</span></h1>
+      <h1>Do estoque ao anúncio.<br />Num app só.</h1>
       <p class="lead">
-        A plataforma desktop da revenda: estoque do BNDV, ficha e documento, fotos, vídeo,
-        criativos, anúncios, Instagram, CRM e finanças, carro por carro, no seu computador.
+        O app da revenda para Windows. Cada carro do BNDV ganha uma ficha com fotos, vídeo, criativos,
+        textos, bot do WhatsApp e anúncio no Mercado Livre. O CRM e o pré-atendimento com IA ficam no
+        mesmo lugar, e os dados ficam no computador da loja.
       </p>
-      <div class="cta">
-        <a class="btn primary" href="https://github.com/attocomunicacao/soul-cars/releases/latest">Baixar o Launcher</a>
-        <a class="btn ghost" href="https://github.com/attocomunicacao/soul-cars">Ver no GitHub</a>
+      <div class="acoes">
+        <a class="btn primary grande" href="https://github.com/attocomunicacao/soul-cars/releases/latest">Baixar o Launcher</a>
+        <a class="btn grande" href="#ficha">Ver como funciona</a>
       </div>
-      <div class="badges mono">
-        <span>Windows 10/11</span><span>·</span><span>Local-first</span><span>·</span><span>Sem mensalidade de API</span><span>·</span><span>Atualização automática</span>
-      </div>
-      <div class="shot"><img src="screenshots/01-inventory.png" alt="Tela do estoque do Soul Cars" /></div>
+      <ul class="pilulas">
+        <li>Windows 10 e 11</li>
+        <li>Dados no seu computador</li>
+        <li>Sem mensalidade</li>
+        <li>Tema claro e escuro</li>
+        <li>Atualização com um clique</li>
+      </ul>
+      <div class="tela"><img src="screenshots/02-showcase.png" alt="Vitrine do estoque do Soul Cars" /></div>
     </header>
 
-    <section id="recursos">
+    <section id="novidades" class="alt">
       <div class="wrap">
-        <p class="eyebrow mono">01 / Recursos</p>
-        <h2>Tudo que um carro precisa para virar anúncio.</h2>
-        <p class="muted">Sete etapas que hoje vivem em sete ferramentas diferentes.</p>
-        <div class="grid">
-          <div class="card"><span class="n mono">01</span><h3>Estoque sincronizado</h3><p>Veículos e vendas do BNDV, uma pasta por carro, patrimônio, giro e margem.</p></div>
-          <div class="card"><span class="n mono">02</span><h3>Ficha automática</h3><p>Leitura do CRLV (PDF ou escaneado) e ficha técnica da web na descrição do anúncio.</p></div>
-          <div class="card"><span class="n mono">03</span><h3>Studio de produção</h3><p>Fotos ordenadas e recortadas, vídeo com tarjas e legendas animadas, criativos prontos.</p></div>
-          <div class="card"><span class="n mono">04</span><h3>Pronto para anunciar</h3><p>Checklist, textos e arquivos com botão de copiar; aviso para pausar quando vender.</p></div>
-          <div class="card"><span class="n mono">05</span><h3>Instagram</h3><p>Carrossel e Reels pelo navegador integrado, com retomada e sem duplicatas.</p></div>
-          <div class="card"><span class="n mono">06</span><h3>CRM e Soul IA</h3><p>Leads por etiqueta, demanda por modelo e desempenho do atendimento.</p></div>
-          <div class="card"><span class="n mono">07</span><h3>Finanças</h3><p>Contas do mês direto da planilha da loja, com backup a cada edição.</p></div>
+        <div class="cabeca">
+          <p class="sobre">Novidades</p>
+          <h2>O que chegou nas últimas versões.</h2>
+          <p class="lead">A ficha do carro ganhou abas próprias para imagem, vídeo, textos, bot e Mercado Livre.</p>
+        </div>
+        <div class="grade">
+          <div class="cartao">
+            <span class="selo novo">Próxima versão</span>
+            <div class="icone"><svg><use href="#i-loja" /></svg></div>
+            <h3>Mercado Livre</h3>
+            <p>Título, descrição, ficha técnica e fotos prontos para o anúncio de carro. Copie e publique à mão, ou conecte a conta e publique pelo app, com preço, pausa e finalização. Nunca gera cobrança.</p>
+          </div>
+          <div class="cartao">
+            <span class="selo novo">Próxima versão</span>
+            <div class="icone"><svg><use href="#i-ficha" /></svg></div>
+            <h3>Ficha em abas</h3>
+            <p>Ficha, Imagem, Vídeo, Criativos, Textos, Bot e Mercado Livre. Botão para copiar o caminho da pasta, "Baixar todos" os criativos e o estoque sempre do mais recente para o mais antigo.</p>
+          </div>
+          <div class="cartao">
+            <span class="selo">1.10</span>
+            <div class="icone"><svg><use href="#i-bot" /></svg></div>
+            <h3>Bot do uTalk por carro</h3>
+            <p>O app cria o bot do carro com fotos, texto e etiqueta e já liga no PRIMEIRO CONTATO. Quando o carro é vendido, um clique remove.</p>
+          </div>
+          <div class="cartao">
+            <span class="selo">1.9</span>
+            <div class="icone"><svg><use href="#i-arte" /></svg></div>
+            <h3>Stories Disponível e Vendido</h3>
+            <p>Peças 9:16 com três fotos reais do carro, fitas verdes ou vermelhas, título, preço e selo, prontas para o Instagram.</p>
+          </div>
+          <div class="cartao">
+            <span class="selo">1.8</span>
+            <div class="icone"><svg><use href="#i-foto" /></svg></div>
+            <h3>Carrossel em estúdio</h3>
+            <p>As fotos 1, 2 e 4 vão para um estúdio branco com sombra real, no formato 3:4 da grade do Instagram.</p>
+          </div>
+          <div class="cartao">
+            <span class="selo">1.8</span>
+            <div class="icone"><svg><use href="#i-video" /></svg></div>
+            <h3>Um vídeo para tudo</h3>
+            <p>O Editor Mágico gera um único MP4 que serve para Instagram, Meta Ads, YouTube e Mercado Livre, dentro do limite de 280 MB.</p>
+          </div>
+          <div class="cartao">
+            <span class="selo">1.6</span>
+            <div class="icone"><svg><use href="#i-nuvem" /></svg></div>
+            <h3>Google Drive sem travar</h3>
+            <p>O estoque fica no computador. Ao abrir, o app baixa do Drive só o que mudou, sem apagar nada.</p>
+          </div>
+          <div class="cartao">
+            <span class="selo">1.5</span>
+            <div class="icone"><svg><use href="#i-pessoas" /></svg></div>
+            <h3>Etiquetas no WhatsApp Business</h3>
+            <p>As etiquetas QUENTE e FRIO do CRM passam para o WhatsApp Business. É opcional e vem desligado.</p>
+          </div>
+        </div>
+        <p class="small muted" style="margin-top: 18px">
+          Notas completas de cada versão no
+          <a href="https://github.com/attocomunicacao/soul-cars/blob/main/CHANGELOG.md">histórico de mudanças</a>.
+        </p>
+      </div>
+    </section>
+
+    <section id="ficha">
+      <div class="wrap">
+        <div class="cabeca">
+          <p class="sobre">Ficha do carro</p>
+          <h2>Tudo que um carro precisa para virar anúncio.</h2>
+          <p class="lead">Uma aba para cada etapa, na ordem em que a loja trabalha.</p>
+        </div>
+        <div class="segmented" role="tablist" aria-label="Abas da ficha do carro">
+          <button type="button" role="tab" id="t-ficha" aria-controls="p-ficha" aria-selected="true">Ficha</button>
+          <button type="button" role="tab" id="t-imagem" aria-controls="p-imagem" aria-selected="false" tabindex="-1">Imagem</button>
+          <button type="button" role="tab" id="t-video" aria-controls="p-video" aria-selected="false" tabindex="-1">Vídeo</button>
+          <button type="button" role="tab" id="t-criativos" aria-controls="p-criativos" aria-selected="false" tabindex="-1">Criativos</button>
+          <button type="button" role="tab" id="t-textos" aria-controls="p-textos" aria-selected="false" tabindex="-1">Textos</button>
+          <button type="button" role="tab" id="t-bot" aria-controls="p-bot" aria-selected="false" tabindex="-1">Bot</button>
+          <button type="button" role="tab" id="t-ml" aria-controls="p-ml" aria-selected="false" tabindex="-1">Mercado Livre</button>
+        </div>
+
+        <div class="aba-painel" role="tabpanel" id="p-ficha" aria-labelledby="t-ficha">
+          <div>
+            <h3>Ficha</h3>
+            <p class="muted">Os dados do carro sem digitar de novo.</p>
+            <ul>
+              <li>Veículo e preço vindos do BNDV, com a pasta do carro criada sozinha.</li>
+              <li>Leitura do CRLV em PDF ou escaneado.</li>
+              <li>Ficha técnica buscada na web: segurança, conforto e multimídia.</li>
+              <li>Abrir a pasta ou copiar o caminho dela com um clique.</li>
+            </ul>
+          </div>
+          <img src="screenshots/04-vehicle-sheet.png" alt="Ficha do veículo" />
+        </div>
+        <div class="aba-painel" role="tabpanel" id="p-imagem" aria-labelledby="t-imagem" hidden>
+          <div>
+            <h3>Imagem</h3>
+            <p class="muted">As fotos do carro organizadas e prontas para as artes.</p>
+            <ul>
+              <li>Fotos da pasta FOTOS ordenadas no painel: a posição vira o nome (1, 2, 3…).</li>
+              <li>Recorte de fundo feito no próprio computador.</li>
+              <li>Preparar Carrossel: fotos 1, 2 e 4 levadas para um estúdio branco com sombra real.</li>
+            </ul>
+          </div>
+          <img src="screenshots/05-production.png" alt="Fotos do veículo" />
+        </div>
+        <div class="aba-painel" role="tabpanel" id="p-video" aria-labelledby="t-video" hidden>
+          <div>
+            <h3>Vídeo</h3>
+            <p class="muted">O Editor Mágico monta o vídeo do carro.</p>
+            <ul>
+              <li>Tarjas, legendas animadas e trilha sonora num arquivo só.</li>
+              <li>H.264 pronto para Instagram, Meta Ads, YouTube e Mercado Livre.</li>
+              <li>Andamento na tela e aviso quando um vídeo antigo passa do limite.</li>
+            </ul>
+          </div>
+          <div class="cartao"><p>Tudo roda no computador da loja, sem serviço pago de vídeo.</p></div>
+        </div>
+        <div class="aba-painel" role="tabpanel" id="p-criativos" aria-labelledby="t-criativos" hidden>
+          <div>
+            <h3>Criativos</h3>
+            <p class="muted">As artes do carro geradas com as fotos e os dados da ficha.</p>
+            <ul>
+              <li>Tráfego pago para os anúncios do Meta.</li>
+              <li>Carrossel 1080 × 1440 com o carro em estúdio.</li>
+              <li>Stories Disponível e Vendido em 1080 × 1920.</li>
+              <li>Baixar uma peça ou todas de uma vez, direto na pasta CRIATIVO.</li>
+            </ul>
+          </div>
+          <div class="cartao"><p>Título, preço e versão sempre cabem: o texto se ajusta sozinho em cada peça.</p></div>
+        </div>
+        <div class="aba-painel" role="tabpanel" id="p-textos" aria-labelledby="t-textos" hidden>
+          <div>
+            <h3>Textos</h3>
+            <p class="muted">Os textos do anúncio prontos para copiar.</p>
+            <ul>
+              <li>Descrição completa do carro com a ficha técnica.</li>
+              <li>Mensagem para o WhatsApp e frase pronta do anúncio.</li>
+              <li>Checklist de "pronto para anunciar" e aviso para pausar quando vender.</li>
+            </ul>
+          </div>
+          <div class="cartao"><p>Os textos com IA saem por um prompt pronto, no chat que a loja já usa. O app não paga nenhuma API de IA.</p></div>
+        </div>
+        <div class="aba-painel" role="tabpanel" id="p-bot" aria-labelledby="t-bot" hidden>
+          <div>
+            <h3>Bot</h3>
+            <p class="muted">O atendimento automático do carro no uTalk.</p>
+            <ul>
+              <li>Prévia do título, gatilho, fotos e texto antes de criar.</li>
+              <li>O bot já entra no PRIMEIRO CONTATO com a frase do anúncio.</li>
+              <li>"Remover do uTalk" quando o carro é vendido, com confirmação.</li>
+            </ul>
+          </div>
+          <div class="cartao"><p>Usa o login da aba Atendimento, sem token novo nem custo.</p></div>
+        </div>
+        <div class="aba-painel" role="tabpanel" id="p-ml" aria-labelledby="t-ml" hidden>
+          <div>
+            <h3>Mercado Livre</h3>
+            <p class="muted">O anúncio do carro na categoria Carros e Caminhonetes.</p>
+            <ul>
+              <li>Título de até 60 caracteres, descrição sem contato e os campos obrigatórios da categoria.</li>
+              <li>Anunciar à mão: copiar cada campo e abrir a pasta das fotos.</li>
+              <li>Publicar pelo app: fotos em ordem, depois atualizar preço, pausar, reativar e finalizar.</li>
+              <li>Tudo por clique e com confirmação, só na conta da própria loja.</li>
+            </ul>
+          </div>
+          <div class="cartao">
+            <h3>Nunca gera cobrança</h3>
+            <p>Antes de publicar, o app confere os tipos de anúncio da conta. Ele usa uma cota Ouro só se ainda houver no pacote; senão, um tipo gratuito. Se não houver opção sem custo, não publica.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="loja" class="alt">
+      <div class="wrap">
+        <div class="cabeca">
+          <p class="sobre">Loja</p>
+          <h2>Além da ficha, a loja inteira.</h2>
+        </div>
+        <div class="grade">
+          <div class="cartao"><div class="icone"><svg><use href="#i-estoque" /></svg></div><h3>Estoque</h3><p>Veículos e vendas do BNDV em Lista ou Vitrine, do mais recente para o mais antigo, com uma pasta por carro.</p></div>
+          <div class="cartao"><div class="icone"><svg><use href="#i-pessoas" /></svg></div><h3>CRM · Leads</h3><p>Leads do uTalk em quadro por etapa, etiquetas QUENTE e FRIO e a ficha de cada lead.</p></div>
+          <div class="cartao"><div class="icone"><svg><use href="#i-ia" /></svg></div><h3>Pré-atendimento IA</h3><p>A IA responde no WhatsApp, envia as fotos do carro, qualifica o cliente e passa para a equipe com uma nota. Inclui um laboratório com mais de 900 cenários de teste.</p></div>
+          <div class="cartao"><div class="icone"><svg><use href="#i-grafico" /></svg></div><h3>Meta Ads e Funil</h3><p>Campanhas, leads e o caminho do anúncio até o CRM, só para leitura.</p></div>
+          <div class="cartao"><div class="icone"><svg><use href="#i-nuvem" /></svg></div><h3>Google Drive</h3><p>Os computadores da loja recebem as fotos e os documentos novos ao abrir o app.</p></div>
+          <div class="cartao"><div class="icone"><svg><use href="#i-memoria" /></svg></div><h3>Soul IA</h3><p>A memória do histórico de atendimento, guardada só neste computador, com botão para esquecer.</p></div>
         </div>
       </div>
     </section>
 
     <section id="telas">
       <div class="wrap">
-        <p class="eyebrow mono">02 / Telas</p>
-        <h2>Feito para o dia a dia da loja.</h2>
-        <div class="gallery">
-          <figure><img src="screenshots/02-showcase.png" alt="Vitrine do estoque" /><figcaption>Vitrine: o estoque atual com foto, preço e dias parado.</figcaption></figure>
-          <figure><img src="screenshots/03-full-report.png" alt="Relatório completo" /><figcaption>Relatório: patrimônio, margem, giro e lucro por mês, em PDF A4.</figcaption></figure>
-          <figure><img src="screenshots/04-vehicle-sheet.png" alt="Ficha do veículo" /><figcaption>Ficha: documento, dados do veículo e do anúncio.</figcaption></figure>
-          <figure><img src="screenshots/05-production.png" alt="Produção" /><figcaption>Produção: fotos, recorte de fundo e Editor Mágico de vídeo.</figcaption></figure>
+        <div class="cabeca">
+          <p class="sobre">Telas</p>
+          <h2>Feito para o dia a dia da loja.</h2>
         </div>
-        <p class="muted" style="font-size: 13px; margin-top: 14px">Telas com dados e ilustrações fictícios.</p>
+        <div class="galeria">
+          <figure><img src="screenshots/02-showcase.png" alt="Vitrine do estoque" /><figcaption>Vitrine: o estoque com foto, preço e dias parado.</figcaption></figure>
+          <figure><img src="screenshots/04-vehicle-sheet.png" alt="Ficha do veículo" /><figcaption>Ficha: documento, dados do veículo e do anúncio.</figcaption></figure>
+          <figure><img src="screenshots/05-production.png" alt="Fotos do veículo" /><figcaption>Imagem: fotos ordenadas e recorte de fundo.</figcaption></figure>
+        </div>
+        <p class="small muted" style="margin-top: 14px">Telas com dados e ilustrações fictícios.</p>
       </div>
     </section>
 
-    <section id="launcher">
+    <section id="launcher" class="alt">
       <div class="wrap">
-        <p class="eyebrow mono">03 / Launcher</p>
-        <h2>Instale uma vez. <span class="gold">Atualize com um clique.</span></h2>
-        <p class="muted">O Soul Cars Launcher instala o app, avisa quando há versão nova e mantém a anterior guardada.</p>
-        <div class="shot" style="margin-top: 28px"><img src="screenshots/00-launcher.png" alt="Soul Cars Launcher" /></div>
-        <ol class="steps">
+        <div class="cabeca">
+          <p class="sobre">Instalar</p>
+          <h2>Instale uma vez. Atualize com um clique.</h2>
+          <p class="lead">O Soul Cars Launcher instala o app, avisa quando há versão nova e guarda a anterior.</p>
+        </div>
+        <div class="tela" style="margin-top: 0; max-width: 860px"><img src="screenshots/00-launcher.png" alt="Soul Cars Launcher" /></div>
+        <ol class="passos">
           <li>Baixe o instalador do Launcher na última versão publicada.</li>
           <li>Clique em <b>Instalar</b> no cartão do Soul Cars.</li>
-          <li>Clique em <b>Abrir</b>. Nas próximas versões, o botão vira <b>Atualizar</b>.</li>
+          <li>Clique em <b>Abrir</b>. Quando houver versão nova, o botão vira <b>Atualizar</b>.</li>
         </ol>
       </div>
     </section>
 
     <section id="principios">
       <div class="wrap">
-        <p class="eyebrow mono">04 / Princípios</p>
-        <h2>Construído do jeito certo.</h2>
-        <div class="grid">
-          <div class="card"><span class="n mono">01</span><h3>Local-first</h3><p>Banco, fotos, vídeos e documentos ficam na máquina da loja. LGPD sem drama.</p></div>
-          <div class="card"><span class="n mono">02</span><h3>Custo zero por uso</h3><p>Nenhuma API paga, nenhuma chave. IA por prompt pronto no chat que você já usa.</p></div>
-          <div class="card"><span class="n mono">03</span><h3>Humano no controle</h3><p>O app prepara tudo; uma pessoa revisa e publica. Nada vai ao ar sozinho.</p></div>
-          <div class="card"><span class="n mono">04</span><h3>Seguro por padrão</h3><p>Interface isolada, comandos validados, token cifrado e pacotes com SHA-256.</p></div>
+        <div class="cabeca">
+          <p class="sobre">Princípios</p>
+          <h2>Construído do jeito certo.</h2>
+        </div>
+        <div class="grade">
+          <div class="cartao"><div class="icone"><svg><use href="#i-casa" /></svg></div><h3>Dados na loja</h3><p>Banco, fotos, vídeos e documentos ficam no computador da loja. Não há conta no Soul Cars nem telemetria.</p></div>
+          <div class="cartao"><div class="icone"><svg><use href="#i-moeda" /></svg></div><h3>Custo zero por uso</h3><p>Nenhuma API paga. As integrações (uTalk, Meta, Mercado Livre, Groq) são opcionais e gratuitas.</p></div>
+          <div class="cartao"><div class="icone"><svg><use href="#i-mao" /></svg></div><h3>Pessoa no controle</h3><p>O app prepara tudo e uma pessoa revisa. O que vai para fora sai por clique, com confirmação.</p></div>
+          <div class="cartao"><div class="icone"><svg><use href="#i-cadeado" /></svg></div><h3>Seguro por padrão</h3><p>Interface isolada, comandos validados, chaves cifradas pelo Windows e pacotes conferidos por SHA-256.</p></div>
         </div>
       </div>
     </section>
@@ -180,8 +315,31 @@
     <footer>
       <div class="wrap">
         <span>© 2026 Atto Comunicação · Soul Cars — Carros com Alma</span>
-        <span class="mono">Electron · React · TypeScript · Python</span>
+        <span><a href="privacy.html">Política de privacidade</a> · <a href="https://github.com/attocomunicacao/soul-cars">GitHub</a></span>
       </div>
     </footer>
+
+    <script>
+      // Controle segmentado das abas da ficha (setas do teclado, como no padrão de abas).
+      (function () {
+        var abas = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+        function ativar(aba, foco) {
+          abas.forEach(function (a) {
+            var sel = a === aba;
+            a.setAttribute('aria-selected', String(sel));
+            a.tabIndex = sel ? 0 : -1;
+            document.getElementById(a.getAttribute('aria-controls')).hidden = !sel;
+          });
+          if (foco) aba.focus();
+        }
+        abas.forEach(function (aba, i) {
+          aba.addEventListener('click', function () { ativar(aba, false); });
+          aba.addEventListener('keydown', function (e) {
+            var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            if (d) { e.preventDefault(); ativar(abas[(i + d + abas.length) % abas.length], true); }
+          });
+        });
+      })();
+    </script>
   </body>
 </html>
