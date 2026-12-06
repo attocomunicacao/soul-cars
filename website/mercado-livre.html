@@ -1,0 +1,75 @@
+<!doctype html>
+<!--
+  Retorno do login do Mercado Livre (OAuth) para o app Soul Cars.
+  Publicada no GitHub Pages em /soul-cars/mercado-livre.html: este endereço é o "redirect URI"
+  cadastrado no aplicativo do DevCenter do Mercado Livre. A página só mostra o código de
+  autorização para a pessoa colar no app; não envia nada a lugar nenhum e não carrega script de fora.
+-->
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <title>Soul Cars — Conectar Mercado Livre</title>
+    <link rel="icon" href="soul-logo.jpg" />
+    <style>
+      :root { color-scheme: dark; --bg: #121110; --ink: #f2ede6; --muted: #a39b8f; --gold: #d9b07a; --line: #2f2c28; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Segoe UI", system-ui, sans-serif; }
+      main { max-width: 640px; margin: 0 auto; padding: 56px 20px 80px; }
+      header { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+      header img { width: 44px; border-radius: 8px; }
+      h1 { font-size: 28px; margin: 0 0 12px; }
+      p { color: #d9d3ca; }
+      .muted { color: var(--muted); font-size: 14px; }
+      .codigo { display: flex; gap: 8px; margin: 20px 0; }
+      .codigo input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--line); background: #1c1a18; color: var(--ink); font: 15px ui-monospace, Consolas, monospace; }
+      .codigo button { padding: 12px 18px; border: 0; border-radius: 8px; background: var(--gold); color: #1c1a18; font-weight: 600; cursor: pointer; }
+      .erro { color: #e8907c; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><img src="soul-logo.jpg" alt="" /><strong>SOUL CARS</strong></header>
+      <h1 id="titulo">Conectar o Mercado Livre</h1>
+      <div id="ok" hidden>
+        <p>Autorização concedida. Copie o código abaixo e cole no app, em <b>Configurações › Conexões › Mercado Livre</b>.</p>
+        <div class="codigo">
+          <input id="codigo" readonly aria-label="Código de autorização" />
+          <button id="copiar" type="button">Copiar</button>
+        </div>
+        <p class="muted">O código vale poucos minutos e só funciona uma vez. Ele não fica guardado nesta página.</p>
+      </div>
+      <p id="falha" class="erro" hidden></p>
+    </main>
+    <script>
+      (function () {
+        var q = new URLSearchParams(location.search);
+        var code = q.get('code');
+        var state = q.get('state');
+        // Tira o código do endereço (histórico do navegador) assim que ele é lido.
+        history.replaceState(null, '', location.pathname);
+        if (code) {
+          // Leva o state junto: o app confere que o código é do pedido que ele abriu.
+          var texto = location.origin + location.pathname + '?code=' + encodeURIComponent(code) + (state ? '&state=' + encodeURIComponent(state) : '');
+          var campo = document.getElementById('codigo');
+          campo.value = texto;
+          document.getElementById('ok').hidden = false;
+          document.getElementById('copiar').addEventListener('click', function () {
+            campo.select();
+            (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(
+              function () { document.getElementById('copiar').textContent = 'Copiado!'; },
+              function () { document.execCommand('copy'); document.getElementById('copiar').textContent = 'Copiado!'; }
+            );
+          });
+        } else {
+          var falha = document.getElementById('falha');
+          falha.textContent = q.get('error')
+            ? 'O Mercado Livre não autorizou a conexão. Volte ao app e tente de novo.'
+            : 'Esta página recebe o retorno do login do Mercado Livre. Abra-a pelo botão "Conectar conta" no app.';
+          falha.hidden = false;
+        }
+      })();
+    </script>
+  </body>
+</html>
