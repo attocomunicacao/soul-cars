@@ -4,6 +4,7 @@
   Publicada no GitHub Pages em /soul-cars/mercado-livre.html: este endereço é o "redirect URI"
   cadastrado no aplicativo do DevCenter do Mercado Livre. A página só mostra o código de
   autorização para a pessoa colar no app; não envia nada a lugar nenhum e não carrega script de fora.
+  Visual do app em site.css.
 -->
 <html lang="pt-BR">
   <head>
@@ -13,61 +14,79 @@
     <meta name="robots" content="noindex" />
     <title>Soul Cars — Conectar Mercado Livre</title>
     <link rel="icon" href="soul-logo.jpg" />
-    <style>
-      :root { color-scheme: dark; --bg: #121110; --ink: #f2ede6; --muted: #a39b8f; --gold: #d9b07a; --line: #2f2c28; }
-      body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Segoe UI", system-ui, sans-serif; }
-      main { max-width: 640px; margin: 0 auto; padding: 56px 20px 80px; }
-      header { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
-      header img { width: 44px; border-radius: 8px; }
-      h1 { font-size: 28px; margin: 0 0 12px; }
-      p { color: #d9d3ca; }
-      .muted { color: var(--muted); font-size: 14px; }
-      .codigo { display: flex; gap: 8px; margin: 20px 0; }
-      .codigo input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--line); background: #1c1a18; color: var(--ink); font: 15px ui-monospace, Consolas, monospace; }
-      .codigo button { padding: 12px 18px; border: 0; border-radius: 8px; background: var(--gold); color: #1c1a18; font-weight: 600; cursor: pointer; }
-      .erro { color: #e8907c; }
-    </style>
+    <link rel="stylesheet" href="site.css" />
   </head>
   <body>
-    <main>
-      <header><img src="soul-logo.jpg" alt="" /><strong>SOUL CARS</strong></header>
-      <h1 id="titulo">Conectar o Mercado Livre</h1>
-      <div id="ok" hidden>
-        <p>Autorização concedida. Copie o código abaixo e cole no app, em <b>Configurações › Conexões › Mercado Livre</b>.</p>
+    <nav class="toolbar" aria-label="Site">
+      <div class="wrap">
+        <a class="marca" href="./"><img src="soul-logo.jpg" alt="" />Soul Cars</a>
+      </div>
+    </nav>
+    <main class="documento">
+      <p class="sobre">Mercado Livre</p>
+      <h1>Conectar o Mercado Livre</h1>
+
+      <div id="ok" class="aviso" hidden>
+        <p style="margin-top: 0">
+          Autorização concedida. Copie o texto abaixo e cole no app, em
+          <b>Configurações › Conexões › Mercado Livre</b>, e clique em <b>Concluir conexão</b>.
+        </p>
         <div class="codigo">
           <input id="codigo" readonly aria-label="Código de autorização" />
-          <button id="copiar" type="button">Copiar</button>
+          <button id="copiar" class="btn primary" type="button">Copiar</button>
         </div>
-        <p class="muted">O código vale poucos minutos e só funciona uma vez. Ele não fica guardado nesta página.</p>
+        <p class="small muted" style="margin-bottom: 0">
+          O código vale poucos minutos e só funciona uma vez. Ele não fica guardado nesta página.
+        </p>
       </div>
-      <p id="falha" class="erro" hidden></p>
+
+      <div id="falha" class="aviso erro" hidden>
+        <p style="margin: 0">O Mercado Livre não autorizou a conexão. Volte ao app e clique em <b>Conectar conta</b> de novo.</p>
+      </div>
+
+      <div id="sobre" class="aviso" hidden>
+        <p style="margin-top: 0">
+          Esta é a página de retorno do login do Mercado Livre para o app <b>Soul Cars</b>, usado pela
+          própria loja para publicar o anúncio dos seus carros.
+        </p>
+        <p class="muted" style="margin-bottom: 0">
+          Para conectar, abra o app em <b>Configurações › Conexões › Mercado Livre</b> e clique em
+          <b>Conectar conta</b>. Depois da autorização, o Mercado Livre traz você de volta para cá com
+          o código. Esta página não guarda nem envia nada.
+        </p>
+      </div>
     </main>
+    <footer>
+      <div class="wrap">
+        <span>© 2026 Atto Comunicação · Soul Cars</span>
+        <span><a href="./">Início</a> · <a href="privacy.html">Política de privacidade</a></span>
+      </div>
+    </footer>
     <script>
       (function () {
         var q = new URLSearchParams(location.search);
         var code = q.get('code');
         var state = q.get('state');
         // Tira o código do endereço (histórico do navegador) assim que ele é lido.
-        history.replaceState(null, '', location.pathname);
+        if (location.search) history.replaceState(null, '', location.pathname);
         if (code) {
           // Leva o state junto: o app confere que o código é do pedido que ele abriu.
           var texto = location.origin + location.pathname + '?code=' + encodeURIComponent(code) + (state ? '&state=' + encodeURIComponent(state) : '');
           var campo = document.getElementById('codigo');
+          var botao = document.getElementById('copiar');
           campo.value = texto;
           document.getElementById('ok').hidden = false;
-          document.getElementById('copiar').addEventListener('click', function () {
+          botao.addEventListener('click', function () {
             campo.select();
             (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(
-              function () { document.getElementById('copiar').textContent = 'Copiado!'; },
-              function () { document.execCommand('copy'); document.getElementById('copiar').textContent = 'Copiado!'; }
+              function () { botao.textContent = 'Copiado'; },
+              function () { document.execCommand('copy'); botao.textContent = 'Copiado'; }
             );
           });
+        } else if (q.get('error')) {
+          document.getElementById('falha').hidden = false;
         } else {
-          var falha = document.getElementById('falha');
-          falha.textContent = q.get('error')
-            ? 'O Mercado Livre não autorizou a conexão. Volte ao app e tente de novo.'
-            : 'Esta página recebe o retorno do login do Mercado Livre. Abra-a pelo botão "Conectar conta" no app.';
-          falha.hidden = false;
+          document.getElementById('sobre').hidden = false;
         }
       })();
     </script>

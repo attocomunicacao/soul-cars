@@ -1,7 +1,8 @@
 <!doctype html>
 <!--
   Política de privacidade do Soul Cars.
-  Publicada no GitHub Pages em /soul-cars-app/privacy.html. Mantenha em dia com o que o app faz.
+  Publicada no GitHub Pages em /soul-cars/privacy.html. Mantenha em dia com o que o app faz.
+  Visual do app em site.css.
 -->
 <html lang="pt-BR">
   <head>
@@ -9,31 +10,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Soul Cars — Política de privacidade</title>
     <link rel="icon" href="soul-logo.jpg" />
-    <style>
-      :root { color-scheme: dark; --bg: #121110; --ink: #f2ede6; --muted: #a39b8f; --gold: #d9b07a; --line: #2f2c28; }
-      body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.7 "Segoe UI", system-ui, sans-serif; }
-      main { max-width: 760px; margin: 0 auto; padding: 56px 20px 80px; }
-      a { color: var(--gold); }
-      h1 { font-size: 36px; margin: 0 0 6px; }
-      h2 { font-size: 20px; margin: 36px 0 8px; color: var(--gold); }
-      p, li { color: #d9d3ca; }
-      .muted { color: var(--muted); }
-      header { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
-      header img { width: 44px; border-radius: 8px; }
-      footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
-    </style>
+    <link rel="stylesheet" href="site.css" />
   </head>
   <body>
-    <main>
-      <header><img src="soul-logo.jpg" alt="" /><strong>SOUL CARS</strong></header>
+    <nav class="toolbar" aria-label="Site">
+      <div class="wrap">
+        <a class="marca" href="./"><img src="soul-logo.jpg" alt="" />Soul Cars</a>
+        <div class="links"><a href="./">Início</a></div>
+      </div>
+    </nav>
+    <main class="documento">
+      <p class="sobre">Privacidade</p>
       <h1>Política de privacidade</h1>
-      <p class="muted">Vigente desde 6 de novembro de 2026 · Soul Cars, aplicativo para Windows da Atto Comunicação</p>
+      <p class="muted">Atualizada em 5 de dezembro de 2026 · Soul Cars, aplicativo para Windows da Atto Comunicação</p>
 
       <h2>Resumo</h2>
       <p>
         O Soul Cars funciona <strong>no seu computador</strong>. A Atto Comunicação <strong>não coleta,
         não recebe e não armazena</strong> os dados que você cadastra no app. Não há conta no Soul Cars,
-        telemetria, anúncios nem venda de dados.
+        telemetria, anúncios nem venda de dados. Quando você liga uma integração, o app fala direto
+        com aquele serviço, sem passar por servidores da Atto.
       </p>
 
       <h2>Quais dados o app usa e onde ficam</h2>
@@ -42,20 +38,30 @@
           ficam nas pastas que você escolhe no seu computador.</li>
         <li><strong>Banco do app e preferências</strong>: na pasta de dados do app, no seu computador.</li>
         <li><strong>Conversas e leads do CRM</strong> (quando você liga a integração com o uTalk): gravados só no
-          seu computador. O token de acesso fica cifrado pelo Windows e nunca é exibido.</li>
-        <li><strong>Sessões de sites</strong> (BNDV, Instagram, Meta Ads, uTalk): guardadas pelo próprio app no
+          seu computador, inclusive a memória da Soul IA, que pode ser apagada em Configurações.</li>
+        <li><strong>Chaves e tokens</strong> (uTalk, Meta Ads, Groq, Mercado Livre): cifrados pelo Windows e
+          nunca exibidos na interface.</li>
+        <li><strong>Sessões de sites</strong> (BNDV, Meta Ads, uTalk, WhatsApp Web): guardadas pelo próprio app no
           seu computador, como num navegador.</li>
       </ul>
 
       <h2>Quando o app usa a internet</h2>
       <ul>
-        <li><strong>Sites que você abre e usa</strong> pelo app (BNDV, Instagram, Meta Ads, uTalk): a comunicação
+        <li><strong>Sites que você abre e usa</strong> pelo app (BNDV, Meta Ads, uTalk): a comunicação
           é direta entre o seu computador e esses serviços, sob as políticas de privacidade deles.</li>
+        <li><strong>uTalk</strong>: leitura das conversas e leads para o CRM. Quando você pede, o app também
+          cria o bot do carro (com fotos e texto do anúncio) e, com o Pré-atendimento ligado, responde aos
+          clientes.</li>
+        <li><strong>Meta Ads</strong>: só leitura de campanhas e leads.</li>
         <li><strong>Mercado Livre</strong> (opcional, quando você conecta a conta da loja): ao clicar em publicar,
           o app envia ao Mercado Livre os dados do anúncio do carro (título, descrição, preço, marca, modelo,
           versão, ano, quilometragem, placa, final do chassi e fotos) e depois as mudanças de preço e situação
           que você pedir. O retorno do login passa pela página <code>mercado-livre.html</code> deste site, que só
           mostra o código para você colar no app e não guarda nada.</li>
+        <li><strong>Google Drive</strong> (opcional): o app copia as pastas do estoque entre a pasta do Drive para
+          Desktop e o seu computador. Quem envia é o próprio Google Drive para Desktop.</li>
+        <li><strong>WhatsApp Business</strong> (opcional, desligado por padrão): o app aplica as etiquetas QUENTE e
+          FRIO pelo WhatsApp Web, numa janela própria com o seu login.</li>
         <li><strong>Ficha técnica</strong>: consulta pública aos sites Carros na Web e Ficha Completa, com o
           nome e o ano do modelo.</li>
         <li><strong>Componentes de automação</strong>: na primeira vez, o app baixa ferramentas e modelos
@@ -66,8 +72,10 @@
 
       <h2>Inteligência artificial</h2>
       <p>
-        O Soul Cars não envia dados a serviços de IA. Os textos de anúncio são gerados por um
-        <em>prompt pronto</em> que você mesmo copia para o chat de sua preferência, se quiser.
+        Os textos de anúncio são gerados por um <em>prompt pronto</em> que você mesmo copia para o chat de sua
+        preferência, se quiser. O Pré-atendimento IA é opcional e vem desligado. Ligado, ele usa um modelo
+        no próprio computador (Ollama) ou o plano gratuito do Groq. No Groq, só o primeiro nome do cliente é
+        enviado; telefones, e-mails, CEP e endereços são mascarados antes do envio.
       </p>
 
       <h2>Seus direitos (LGPD)</h2>
@@ -82,8 +90,12 @@
         Dúvidas sobre esta política: pela página do projeto em
         <a href="https://github.com/attocomunicacao/soul-cars">github.com/attocomunicacao/soul-cars</a>.
       </p>
-
-      <footer>© 2026 Atto Comunicação · <a href="./">Soul Cars</a></footer>
     </main>
+    <footer>
+      <div class="wrap">
+        <span>© 2026 Atto Comunicação · Soul Cars — Carros com Alma</span>
+        <span><a href="./">Início</a></span>
+      </div>
+    </footer>
   </body>
 </html>
