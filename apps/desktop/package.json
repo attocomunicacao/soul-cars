@@ -41,7 +41,7 @@
     "promptfoo": "^0.126.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "vite": "^7.0.0"
+    "vite": "^8.4.1"
   },
   "build": {
     "appId": "com.soulcars.app",
